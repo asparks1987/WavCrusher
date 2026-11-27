@@ -71,3 +71,18 @@ The shared trial clustered blocks by the error their candidate coefficients prod
 | Best shared table | 4,832,016 | 316,827 | 5,148,843 |
 
 With unchanged float remainders and framing, the estimated complete size is 7,937,091 bytes from 11,010,048 PCM bytes (27.9105% saved). The gain over the earlier head is 4,711 bytes. This was a window benchmark with shared models fitted to those windows. It does not establish a whole-WAV ratio or realtime playback, and it does not change the shipping codec.
+
+## First Whole-WAV Shared Predictor Trial
+
+The complete lab container stores the original WAV wrapper and trailing bytes, a shared predictor table with block assignments, two compressed integer streams, and the exact float ranks. Every byte is included in the size. Each original and reconstructed full WAV length and SHA-256 matched.
+
+| Float source | Rate | Original bytes | Fast WavPack bytes | Lab bytes | Lab savings | Lab encoding time |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fragile Echoes | 44.1 kHz | 62,854,774 | 44,242,546 | 43,919,938 | 30.125% | 9.34 s |
+| My only sunshine | 48 kHz | 93,991,832 | 63,089,894 | 62,238,620 | 33.783% | 13.22 s |
+
+Across these two sources the lab files saved 32.317% of the complete WAV bytes and 1,173,882 bytes relative to the fast WavPack files. Whole-file verification took 2.73 and 3.88 seconds, respectively.
+
+Muted Windows playback used two native decoder pipes and restored float ranks block by block without writing decoded WAVs. After sequential pre-roll to interior frames, all 176,400 and 192,000 submitted frames matched the original PCM, and both four-second windows had zero underruns. Preparation took 1.48 and 1.89 seconds. This is not direct random seeking, full-song device playback, or bit-exact physical mixer output.
+
+These two sources were already near or above 30% with fast WavPack. The trial proves the combination works on whole recordings at both rates, not that it crosses 30% for most tracks. The lab encoder was slower, its reader is not a released file format, and WavCrusher still uses fast WavPack for the player.
