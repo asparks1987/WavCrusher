@@ -158,3 +158,16 @@ The 44.1 kHz trial reused 15 predictors learned from Ghost and Medicate Me plus 
 | Two Days | Reuse | 56,056,379 | 28.313% | 3.23 s | 0.02 s |
 
 Reuse cut measured encoding time by about one-third, adding 292,654 bytes compared with refitting. Both reused archives were smaller than the direct fast WavPack baselines, by 943,422 bytes combined. All four complete WAV SHA-256 hashes, final-frame seeks, and four-second indexed boundary playback checks passed with exact PCM and zero underruns. Two Days exercised the no-gain fallback. These are single-run timings on two held-out tracks, not a speed guarantee. No production encoder or player behavior changed.
+
+## Lightweight Adaptation of Borrowed Predictors
+
+The follow-up used the same two held-out inputs and archive layout. It started with the borrowed predictor table, selected a model for each block, and updated the selected models using samples from the new track. The zero model stayed available. The light modes used either 48 sample positions per block for one pass or 128 positions for two passes; prediction errors and float ranks remained exact.
+
+| Source | Mode | Archive bytes | WAV savings | Encode | Predictor |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Black Ribbon Year | Light 48 | 62,113,552 | 28.393% | 7.60 s | 0.24 s |
+| Black Ribbon Year | Light 128 | 62,086,896 | 28.423% | 5.16 s | 0.18 s |
+| Two Days | Light 48 | 55,991,531 | 28.396% | 3.32 s | 0.06 s |
+| Two Days | Light 128 | 55,962,082 | 28.433% | 3.43 s | 0.17 s |
+
+Light 128 recovered 214,708 of the 292,654 bytes lost by unmodified reuse, about 73%. Its total encoding time was 8.59 seconds, about 27% less than the earlier 11.76-second full refit; the prior strict-reuse run was faster still. Treat these as separate single runs, not a throughput guarantee. All four full-WAV SHA-256 checks and final seeks matched; exact muted boundary playback had no underruns. The speed and savings are still short of the broader goal, and the production format is unchanged.
