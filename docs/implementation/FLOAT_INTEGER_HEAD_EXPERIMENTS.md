@@ -86,3 +86,18 @@ Across these two sources the lab files saved 32.317% of the complete WAV bytes a
 Muted Windows playback used two native decoder pipes and restored float ranks block by block without writing decoded WAVs. After sequential pre-roll to interior frames, all 176,400 and 192,000 submitted frames matched the original PCM, and both four-second windows had zero underruns. Preparation took 1.48 and 1.89 seconds. This is not direct random seeking, full-song device playback, or bit-exact physical mixer output.
 
 These two sources were already near or above 30% with fast WavPack. The trial proves the combination works on whole recordings at both rates, not that it crosses 30% for most tracks. The lab encoder was slower, its reader is not a released file format, and WavCrusher still uses fast WavPack for the player.
+
+## Automatic Gain and Parallel Whole-WAV Compression
+
+The encoder now infers a gain from disjoint source windows and uses gain-independent ranks when none pass the held-out check. It does not take a known multiplier from the benchmark inputs. Four workers encode batches of at most 24 rank blocks, then write them in source order. The two independent native head streams can also encode concurrently.
+
+| Float source | Rate | Inferred gain | Lab bytes | Savings | Encoding |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| After the Noise | 44.1 kHz | 15,919,556 | 52,028,843 | 23.453% | 5.34 s |
+| Medicate Me | 44.1 kHz | None | 64,200,160 | 27.426% | 4.65 s |
+| Two Days | 44.1 kHz | None | 55,831,519 | 28.600% | 3.97 s |
+| My only sunshine | 48 kHz | 9,342,215 | 62,238,620 | 33.783% | 6.20 s |
+
+The four complete archives saved 28.702% overall and 1,570,908 bytes versus their fast WavPack files. The 48 kHz control's size was unchanged; its encoding time dropped from 13.22 to 6.20 seconds in these runs. The lab format is still slower than the fast WavPack benchmark.
+
+All four reconstructed the complete source WAV SHA-256 and length, including both no-gain cases. Four seconds of interior PCM per track matched the source exactly and played muted without underruns through the Windows shared endpoint. Preparation still used sequential pre-roll, not direct random access. The harder tracks confirm that the format does not consistently reach 30%. Production code and archive safety are unchanged.
