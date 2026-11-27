@@ -184,3 +184,21 @@ On 12 exact windows per input in the same run, Black Ribbon Year's rank preparat
 | Two Days | 55,962,082 | 55,962,084 | 3.43 s | 2.75 s | 355 ms |
 
 Both full sources matched their WAV length and SHA-256, including final seeks and four-second indexed playback windows with exact PCM and no underruns. Whole-file timings compare separate single runs. This reduces encoding work rather than moving the compression ratio materially. Direct fast WavPack is still faster and the production codec remains unchanged.
+
+## Whole-Corpus Average
+
+The full benchmark ran one bundled-only indexed configuration on all 14 stereo 32-bit float demo WAVs, using lighter predictor tuning and fixed-state rank packing at both rates. Thirteen tracks were 44.1 kHz and one was 48 kHz. All complete container bytes were counted.
+
+| Measure | Result |
+| --- | ---: |
+| Source WAVs | 1,208,625,530 bytes |
+| Direct fast WavPack | 880,214,520 bytes; 27.172% saved |
+| Indexed prototype | 871,459,312 bytes; 27.897% saved |
+| Mean of 14 track savings | 27.943% |
+| Median track savings | 27.901% |
+| Individual savings range | 23.341% to 33.479% |
+| Smaller than direct fast WavPack | 14 of 14 |
+
+The target is to approach a 30-50% average lossless reduction, not to guarantee 30% on each track. The measured library size is 25,421,441 bytes above the 30% reduction mark. Two tracks reached 30% and none reached 50%; those counts describe the spread rather than a per-track acceptance rule.
+
+All 14 WAV lengths and SHA-256 hashes matched. Each archive returned the correct final frames after a seek and played an exact four-second interior window across a group boundary with no underruns. Seek and initial fill took 171-1,012 ms. Total encode and exact verification were 41.60 and 25.94 seconds. The earlier fast WavPack benchmark took 24.16 seconds across its encode and verification stages. These runs are not a full-song device test or a production speed guarantee. This prototype is not integrated into the player, and archival safety is unchanged.
