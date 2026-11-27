@@ -42,3 +42,18 @@ An exact split kept every other integer sample as an anchor and stored the diffe
 Grouping correction pairs within each block by anchor slope, curvature, or fourth difference was also exact. Each of the nine reorderings used a deterministic permutation recalculated from decoded anchors, so no ordering map was stored. All orderings made the correction stream larger at both sample rates. The best complete estimate is unchanged.
 
 With the current remainders and framing fixed, reaching 30% savings on these windows requires another 234,769 bytes (about 0.68 bits per sample) from the head. Reaching 50% requires 2,436,778 bytes, or 47.3% of the tested head size. These are gaps to the targets for this split and corpus, not universal limits on a lossless codec.
+
+## Coding the Anchor Corrections
+
+Two follow-up experiments kept the corrections in time order. Both used the same 16-tap anchor split and charged the native streams, side data, and framing.
+
+| Strategy | Selected head bytes across both rates |
+| --- | ---: |
+| Unmodified anchor split | 5,159,616 |
+| Fixed or anchor-adaptive quotient and remainder available | 5,159,616 |
+| Prediction from anchors and earlier corrections available | 5,158,627 |
+| Best earlier head (mid/side or rotation) | 5,153,554 |
+
+The quotient experiment tried fixed widths and widths derived from anchor curvature in 64- and 256-frame spans. It compared centered and floor splits. All 30 packages restored exactly; the closest nontrivial split was still 401 bytes larger in aggregate than keeping the corrections intact.
+
+The prediction experiment fitted fixed-point filters to each tile and used decoded anchors and earlier correction samples as features. A synthetic fixture recovered the known dependence, and all 12 native demo packages reconstructed exactly. The 48 kHz windows saved 989 bytes over their natural anchor corrections. At 44.1 kHz, the eight-lag joint model reduced the native payload by more than 21 KB but needed 31,200 bytes of coefficients. A smaller or shared coefficient representation is worth testing before ruling out that predictor. The best complete estimate and production player format are unchanged.
