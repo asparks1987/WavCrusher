@@ -145,3 +145,16 @@ Three full source WAVs were encoded directly into 64-tile indexed groups. The pr
 The complete archives saved 29.819% overall and 1,967,683 bytes beyond direct fast WavPack on these three inputs. Every full WAV SHA-256 and length matched. Final-frame seeking and four seconds of muted Windows playback across an indexed group boundary returned exact source PCM with zero underruns on every track. Playback ran from compressed lanes and did not write decoded WAVs.
 
 This removes the extra native codec dependencies from the prototype, but encoding plus verification was slower than direct fast WavPack in the earlier benchmark. It also does not establish 30% savings on most tracks. The shipping player and archival safety rules are unchanged.
+
+## Reusing Predictor Models on Unseen WAVs
+
+The 44.1 kHz trial reused 15 predictors learned from Ghost and Medicate Me plus one zero predictor. It scored each candidate on 48 sample positions per block and stored the selected table and assignments in the archive. The decoder did not need the training material. Black Ribbon Year and Two Days were not used to learn the reused table. Each was also encoded with a full refit, keeping the float rank and indexed WavPack stages otherwise unchanged.
+
+| Source | Mode | Archive bytes | WAV savings | Encode time | Predictor time |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Black Ribbon Year | Refit | 62,053,502 | 28.462% | 6.93 s | 1.43 s |
+| Black Ribbon Year | Reuse | 62,207,307 | 28.284% | 4.73 s | 0.03 s |
+| Two Days | Refit | 55,917,530 | 28.490% | 4.84 s | 1.27 s |
+| Two Days | Reuse | 56,056,379 | 28.313% | 3.23 s | 0.02 s |
+
+Reuse cut measured encoding time by about one-third, adding 292,654 bytes compared with refitting. Both reused archives were smaller than the direct fast WavPack baselines, by 943,422 bytes combined. All four complete WAV SHA-256 hashes, final-frame seeks, and four-second indexed boundary playback checks passed with exact PCM and zero underruns. Two Days exercised the no-gain fallback. These are single-run timings on two held-out tracks, not a speed guarantee. No production encoder or player behavior changed.
