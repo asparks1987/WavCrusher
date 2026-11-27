@@ -171,3 +171,16 @@ The follow-up used the same two held-out inputs and archive layout. It started w
 | Two Days | Light 128 | 55,962,082 | 28.433% | 3.43 s | 0.17 s |
 
 Light 128 recovered 214,708 of the 292,654 bytes lost by unmodified reuse, about 73%. Its total encoding time was 8.59 seconds, about 27% less than the earlier 11.76-second full refit; the prior strict-reuse run was faster still. Treat these as separate single runs, not a throughput guarantee. All four full-WAV SHA-256 checks and final seeks matched; exact muted boundary playback had no underruns. The speed and savings are still short of the broader goal, and the production format is unchanged.
+
+## Fixed-State Rank Packing
+
+The new path uses a 64-bit rANS state with 24-bit probability mass. Each rounding bin supplies its own near-uniform alphabet, including optional gain restrictions. Special words and signed zero are encoded exactly. The encoder compares the state packet against the original plain rank packet, rather than building all three of the older grouped and gain-specific alternatives.
+
+On 12 exact windows per input in the same run, Black Ribbon Year's rank preparation fell from 104.36 to 15.43 ms and Two Days' from 75.64 to 7.93 ms. The first selected the new packet in all 12 windows; the second kept the original plain packet in all 12. Separate controls covered mixed radices through the full probability mass, signed zeros, subnormals, infinities, NaN payloads, and maximum finite words.
+
+| Source | Prior archive | Fixed-state archive | Prior encode | Fixed-state encode | New seek and fill |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Black Ribbon Year | 62,086,896 | 62,081,770 | 5.16 s | 3.44 s | 1,151 ms |
+| Two Days | 55,962,082 | 55,962,084 | 3.43 s | 2.75 s | 355 ms |
+
+Both full sources matched their WAV length and SHA-256, including final seeks and four-second indexed playback windows with exact PCM and no underruns. Whole-file timings compare separate single runs. This reduces encoding work rather than moving the compression ratio materially. Direct fast WavPack is still faster and the production codec remains unchanged.
