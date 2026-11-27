@@ -57,3 +57,17 @@ Two follow-up experiments kept the corrections in time order. Both used the same
 The quotient experiment tried fixed widths and widths derived from anchor curvature in 64- and 256-frame spans. It compared centered and floor splits. All 30 packages restored exactly; the closest nontrivial split was still 401 bytes larger in aggregate than keeping the corrections intact.
 
 The prediction experiment fitted fixed-point filters to each tile and used decoded anchors and earlier correction samples as features. A synthetic fixture recovered the known dependence, and all 12 native demo packages reconstructed exactly. The 48 kHz windows saved 989 bytes over their natural anchor corrections. At 44.1 kHz, the eight-lag joint model reduced the native payload by more than 21 KB but needed 31,200 bytes of coefficients. A smaller or shared coefficient representation is worth testing before ruling out that predictor. The best complete estimate and production player format are unchanged.
+
+## Compact and Shared Predictor Tables
+
+The compact trial rounded predictor coefficients to between 5 and 14 fractional bits. For each candidate, the encoder recalculated and stored the exact prediction error. The best coefficient packet used signed variable-length values, layout and delta options, and optional Brotli. All 42 candidates restored exactly. Eight fractional bits at 44.1 kHz cut the best table to 13,896 bytes; nine at 48 kHz needed 1,214 bytes.
+
+The shared trial clustered blocks by the error their candidate coefficients produced, then refitted each shared model. At 44.1 kHz, 16 models shared across the rate group used 955 bytes for coefficients and assignments. At 48 kHz, eight models used 427 bytes. All 14 shared-table candidates restored exactly after saving and reading their model and assignment data.
+
+| Strategy | 44.1 kHz head bytes | 48 kHz head bytes | Combined head bytes |
+| --- | ---: | ---: | ---: |
+| Earlier mid/side or rotation | 4,835,878 | 317,676 | 5,153,554 |
+| Best compact tile model | 4,834,250 | 317,331 | 5,151,581 |
+| Best shared table | 4,832,016 | 316,827 | 5,148,843 |
+
+With unchanged float remainders and framing, the estimated complete size is 7,937,091 bytes from 11,010,048 PCM bytes (27.9105% saved). The gain over the earlier head is 4,711 bytes. This was a window benchmark with shared models fitted to those windows. It does not establish a whole-WAV ratio or realtime playback, and it does not change the shipping codec.
