@@ -101,3 +101,18 @@ The encoder now infers a gain from disjoint source windows and uses gain-indepen
 The four complete archives saved 28.702% overall and 1,570,908 bytes versus their fast WavPack files. The 48 kHz control's size was unchanged; its encoding time dropped from 13.22 to 6.20 seconds in these runs. The lab format is still slower than the fast WavPack benchmark.
 
 All four reconstructed the complete source WAV SHA-256 and length, including both no-gain cases. Four seconds of interior PCM per track matched the source exactly and played muted without underruns through the Windows shared endpoint. Preparation still used sequential pre-roll, not direct random access. The harder tracks confirm that the format does not consistently reach 30%. Production code and archive safety are unchanged.
+
+## Indexed Playback Groups
+
+Because the native decoder CLI cannot seek to a frame, the indexed lab format divides both native lanes into independently decodable groups. It keeps the exact float ranks and predictor table and records the compressed lengths of each group. A seek jumps to the selected group and discards frames only within that group. The streaming decoder pre-opens the next pair of compressed streams before the current group ends.
+
+| Source | Group tiles | Archive bytes | Added vs. unindexed | Seek and buffer fill |
+| --- | ---: | ---: | ---: | ---: |
+| Medicate Me (44.1 kHz) | 64 | 64,219,656 | 19,496 | 535 ms |
+| Medicate Me (44.1 kHz) | 256 | 64,204,808 | 4,648 | 441 ms |
+| My only sunshine (48 kHz) | 64 | 62,259,044 | 20,424 | 414 ms |
+| My only sunshine (48 kHz) | 256 | 62,243,732 | 5,112 | 651 ms |
+
+All four indexed archives reconstructed the whole source WAV SHA-256 and length. Each passed a non-aligned seek to the last 49 frames and four seconds of muted Windows playback starting at an interior position and crossing a group boundary. Every submitted PCM byte matched; no underruns occurred. Timings include device initialization and buffer fill, not just decoder work. No decoded WAV was written during playback. The repacking benchmark used temporary integer WAVs only during encoding.
+
+The smaller groups bound how much decoding a seek can require; the larger groups use less storage overhead. These two tracks and single timing observations do not establish latency on other hardware. The indexed reader and format remain experimental and are not integrated into the player.
