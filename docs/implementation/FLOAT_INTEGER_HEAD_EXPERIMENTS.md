@@ -27,3 +27,18 @@ Four rotations used stereo covariance measured with zero, one, two, or four diff
 | Best per sample rate with rotations available | 5,153,554 |
 
 The rotation added 310 bytes of savings over fixed mid/side. Holding the grouped float remainders and prior framing constant gives an estimated complete size of 7,941,802 bytes from 11,010,048 PCM bytes, or 27.8677% saved. This is a window estimate, not a whole-file result, a realtime playback measurement, or evidence for changing the app format.
+
+## Anchor and Correction Streams
+
+An exact split kept every other integer sample as an anchor and stored the difference between each missing sample and its fixed-point interpolated value. The trial compared one to three levels and fixed linear, fixed Lanczos, and fitted filters. It charged every native stream, predictor coefficient, and estimated frame header. A synthetic fixture produced zero prediction errors with its known interpolator. All 18 demo head packages, including direct and reversed mid/side controls, reconstructed exactly.
+
+| Best form | Integer head bytes |
+| --- | ---: |
+| Fixed mid/side | 5,153,864 |
+| Best direct or reversed per rate | 5,153,744 |
+| Best anchor split per rate (16-tap, one level) | 5,159,616 |
+| Earlier mid/side or rotation per rate | 5,153,554 |
+
+Grouping correction pairs within each block by anchor slope, curvature, or fourth difference was also exact. Each of the nine reorderings used a deterministic permutation recalculated from decoded anchors, so no ordering map was stored. All orderings made the correction stream larger at both sample rates. The best complete estimate is unchanged.
+
+With the current remainders and framing fixed, reaching 30% savings on these windows requires another 234,769 bytes (about 0.68 bits per sample) from the head. Reaching 50% requires 2,436,778 bytes, or 47.3% of the tested head size. These are gaps to the targets for this split and corpus, not universal limits on a lossless codec.
