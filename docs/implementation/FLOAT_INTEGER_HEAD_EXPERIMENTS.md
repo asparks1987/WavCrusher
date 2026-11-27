@@ -202,3 +202,14 @@ The full benchmark ran one bundled-only indexed configuration on all 14 stereo 3
 The target is to approach a 30-50% average lossless reduction, not to guarantee 30% on each track. The measured library size is 25,421,441 bytes above the 30% reduction mark. Two tracks reached 30% and none reached 50%; those counts describe the spread rather than a per-track acceptance rule.
 
 All 14 WAV lengths and SHA-256 hashes matched. Each archive returned the correct final frames after a seek and played an exact four-second interior window across a group boundary with no underruns. Seek and initial fill took 171-1,012 ms. Total encode and exact verification were 41.60 and 25.94 seconds. The earlier fast WavPack benchmark took 24.16 seconds across its encode and verification stages. These runs are not a full-song device test or a production speed guarantee. This prototype is not integrated into the player, and archival safety is unchanged.
+
+## Direct Native Pipes for Indexed Groups
+
+WavPack now receives the integer head WAV bytes over stdin rather than from scratch WAV files in the lab. Its output files still pass native verification. For playback and full verification, the decoder receives only the selected, bounded compressed byte range on stdin and returns PCM on stdout. It no longer needs to extract a compressed group to a temporary file. The encoded encoder staging files and exact-rank staging file are still present during archive creation.
+
+| Source | Archive bytes, unchanged | Pipe encode / exact verify | Pipe seek and fill |
+| --- | ---: | ---: | ---: |
+| Ghost (44.1 kHz) | 70,560,040 | 3.93 / 2.15 s | 584 ms |
+| My only sunshine (48 kHz) | 62,524,533 | 3.18 / 1.79 s | 395 ms |
+
+Both archives reconstructed the original WAV length and SHA-256, returned the exact final frames, and played across an indexed boundary with exact PCM and no underruns. The corresponding file-based runs took 3.60 / 2.07 and 3.17 / 2.03 seconds for encoding and verification. There is no consistent speed improvement in these single runs. The benefit is removing temporary integer WAVs during encoding and removing all temporary decoded or compressed files from playback. The ratio, shipping player, and retention rules are unchanged.
