@@ -131,3 +131,17 @@ The two 256-tile indexed archives were rebuilt without changing their float rank
 The two mixed archives saved 257,798 bytes versus indexed HALAC. Savings versus the original WAVs were 27.589% and 33.898%. ALS won 36 of 46 lanes, HALAC won seven, and WavPack won three. Both complete WAV hashes matched, including the final-frame seek checks. The interior Windows playback windows crossed group boundaries with exact PCM and no underruns. Seek and buffer fill took 773 and 931 ms, slower than the prior indexed runs.
 
 The measurements trade some storage for more decoder paths. They do not establish that the mixed route is appropriate for distribution or that it meets the compression goal on the broader corpus. No production dependencies, format, or safety behavior changed.
+
+## Bundled-Only Indexed Prototype
+
+Three full source WAVs were encoded directly into 64-tile indexed groups. The prototype inferred the final gain when supported, fitted the shared predictor, and compressed both integer lanes with the existing bundled WavPack encoder at `-h -x1`. It did not run HALAC or ALS for encoding or playback. The exact rank stream, original wrapper, predictor data, and index are included in the archive size.
+
+| Source | Direct fast WavPack | Indexed prototype | WAV savings | Encode / exact verify | Seek and fill |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Ghost (44.1 kHz) | 71,667,400 | 70,543,195 | 28.393% | 7.90 / 3.91 s | 608 ms |
+| Medicate Me (44.1 kHz) | 64,397,572 | 64,208,143 | 27.417% | 4.80 / 1.56 s | 362 ms |
+| My only sunshine (48 kHz) | 63,089,894 | 62,435,845 | 33.573% | 6.23 / 3.64 s | 569 ms |
+
+The complete archives saved 29.819% overall and 1,967,683 bytes beyond direct fast WavPack on these three inputs. Every full WAV SHA-256 and length matched. Final-frame seeking and four seconds of muted Windows playback across an indexed group boundary returned exact source PCM with zero underruns on every track. Playback ran from compressed lanes and did not write decoded WAVs.
+
+This removes the extra native codec dependencies from the prototype, but encoding plus verification was slower than direct fast WavPack in the earlier benchmark. It also does not establish 30% savings on most tracks. The shipping player and archival safety rules are unchanged.
