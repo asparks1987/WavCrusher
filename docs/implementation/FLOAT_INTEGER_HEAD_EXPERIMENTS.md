@@ -116,3 +116,18 @@ Because the native decoder CLI cannot seek to a frame, the indexed lab format di
 All four indexed archives reconstructed the whole source WAV SHA-256 and length. Each passed a non-aligned seek to the last 49 frames and four seconds of muted Windows playback starting at an interior position and crossing a group boundary. Every submitted PCM byte matched; no underruns occurred. Timings include device initialization and buffer fill, not just decoder work. No decoded WAV was written during playback. The repacking benchmark used temporary integer WAVs only during encoding.
 
 The smaller groups bound how much decoding a seek can require; the larger groups use less storage overhead. These two tracks and single timing observations do not establish latency on other hardware. The indexed reader and format remain experimental and are not integrated into the player.
+
+## Separate Codec Selection for Indexed Lanes
+
+The two 256-tile indexed archives were rebuilt without changing their float ranks or predictor assignments. Each anchor and correction lane was tried with HALAC, the bundled WavPack encoder at `-h -x1` and `-hh -x3`, and MPEG-4 ALS. All 184 lane candidates reproduced their complete integer WAV hashes. The serialized mixed archive selected by measured size and paid two codec bytes per group.
+
+| Source | Indexed HALAC | Best WavPack-only lanes* | ALS-only lanes* | Actual mixed archive |
+| --- | ---: | ---: | ---: | ---: |
+| Medicate Me | 64,204,808 | 64,159,213 | 64,075,142 | 64,055,934 |
+| My only sunshine | 62,243,732 | 62,350,177 | 62,144,700 | 62,130,160 |
+
+\* Complete totals calculated from the measured and verified lane payloads plus framing; only the mixed choice was serialized and fully streamed.
+
+The two mixed archives saved 257,798 bytes versus indexed HALAC. Savings versus the original WAVs were 27.589% and 33.898%. ALS won 36 of 46 lanes, HALAC won seven, and WavPack won three. Both complete WAV hashes matched, including the final-frame seek checks. The interior Windows playback windows crossed group boundaries with exact PCM and no underruns. Seek and buffer fill took 773 and 931 ms, slower than the prior indexed runs.
+
+The measurements trade some storage for more decoder paths. They do not establish that the mixed route is appropriate for distribution or that it meets the compression goal on the broader corpus. No production dependencies, format, or safety behavior changed.
