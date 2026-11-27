@@ -3,4 +3,7 @@
 public sealed record ArchiveRequest(
     Guid ItemId,
     string SourcePath,
-    string DestinationPath);
+    string DestinationPath)
+{
+    public ArchiveCompressionPreset Preset { get; init; } = ArchiveCompressionPreset.Playback;
+}

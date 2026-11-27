@@ -28,6 +28,13 @@ public sealed class WavPackCliCompressor : IArchiveCompressor
         {
             cancellationToken.ThrowIfCancellationRequested();
 
+            var profile = request.Preset switch
+            {
+                ArchiveCompressionPreset.Playback => ArchiveProfile.PureLosslessPlaybackV1,
+                ArchiveCompressionPreset.Package => ArchiveProfile.PureLosslessHighCompressionV1,
+                _ => throw new ArgumentOutOfRangeException(nameof(request), "Unknown compression preset.")
+            };
+
             if (!File.Exists(_wavpackPath))
             {
                 return Failure(request, "ToolMissing", $"Missing wavpack.exe: {_wavpackPath}");
@@ -67,7 +74,7 @@ public sealed class WavPackCliCompressor : IArchiveCompressor
                     NormalizedAbsolutePath.Create(_wavpackPath),
                     NormalizedAbsolutePath.Create(sourcePath),
                     NormalizedAbsolutePath.Create(tempArchivePath),
-                    ArchiveProfile.PureLosslessHighCompressionV1,
+                    profile,
                     PinnedToolIdentity("wavpack.exe"));
 
                 progress?.Report(new ArchiveItemProgress(request.ItemId, "Encoding", Path.GetFileName(sourcePath)));

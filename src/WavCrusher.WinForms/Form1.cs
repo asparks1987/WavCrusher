@@ -1333,7 +1333,10 @@ public partial class Form1 : Form
         try
         {
             result = await _compressor
-                .CompressAsync(new ArchiveRequest(row.Id, row.FullPath, rowPackagePath), progress, cancellationToken)
+                .CompressAsync(new ArchiveRequest(row.Id, row.FullPath, rowPackagePath)
+                {
+                    Preset = ArchiveCompressionPreset.Package
+                }, progress, cancellationToken)
                 .ConfigureAwait(true);
         }
         catch (OperationCanceledException)

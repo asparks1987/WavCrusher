@@ -7,9 +7,10 @@ public static class WavPackArguments
 {
     public static IReadOnlyList<string> BuildEncodeArguments(WavPackEncodeRequest request)
     {
-        if (request.Profile != ArchiveProfile.PureLosslessHighCompressionV1)
+        if (request.Profile != ArchiveProfile.PureLosslessHighCompressionV1 &&
+            request.Profile != ArchiveProfile.PureLosslessPlaybackV1)
         {
-            throw new ArgumentException("Only the version-1 pure-lossless profile is supported.", nameof(request));
+            throw new ArgumentException("Only built-in pure-lossless profiles are supported.", nameof(request));
         }
 
         return request.Profile
