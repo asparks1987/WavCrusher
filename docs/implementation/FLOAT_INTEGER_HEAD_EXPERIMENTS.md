@@ -213,3 +213,14 @@ WavPack now receives the integer head WAV bytes over stdin rather than from scra
 | My only sunshine (48 kHz) | 62,524,533 | 3.18 / 1.79 s | 395 ms |
 
 Both archives reconstructed the original WAV length and SHA-256, returned the exact final frames, and played across an indexed boundary with exact PCM and no underruns. The corresponding file-based runs took 3.60 / 2.07 and 3.17 / 2.03 seconds for encoding and verification. There is no consistent speed improvement in these single runs. The benefit is removing temporary integer WAVs during encoding and removing all temporary decoded or compressed files from playback. The ratio, shipping player, and retention rules are unchanged.
+
+## Indexed Reader in the Application Library
+
+The WavPack project now contains the WFB2 preview reader and tile decoder. They validate the group directory and original WAV wrapper, seek to an indexed group, and feed bounded ranges from the open archive directly to the bundled WavPack decoder. The reader outputs interleaved 32-bit float stereo frames and exposes the preserved WAV wrapper for a caller that verifies a complete restore. It supports the prototype's plain and fixed-state rank packets, not all older lab formats.
+
+| Existing prototype archive | Full WAV verification | Seek and fill | Exact playback frames | Underruns |
+| --- | ---: | ---: | ---: | ---: |
+| Ghost (44.1 kHz) | 4.94 s | 329 ms | 176,400 | 0 |
+| My only sunshine (48 kHz) | 3.17 s | 182 ms | 192,000 | 0 |
+
+The focused harness compiled the WavPack project, then used its reader against both complete archives. Both original lengths and SHA-256 hashes, final-frame seeks, cancellation checks, and four-second boundary playback windows passed. The reader does not create an archive, add a file extension to the WinForms player, or change source retention. These are library-level results, not a GUI integration or a new compression measurement.
