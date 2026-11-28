@@ -20,6 +20,8 @@ For an installer-only build command, run `.\build_installer.ps1`. It uses the sh
 
 ### GitHub Actions release builds
 
+Version numbers identify releases, not commits. Routine fixes, features, documentation updates, and manual build-only runs do not bump the release version. Choose a new version only when preparing a release for publication, then tag the commit selected for that release. The tag supplies the installer version for the draft build.
+
 Open **Actions > Build WavCrusher release > Run workflow** and enter a version such as `1.0.22a` to build an MSI from the selected ref. The run uploads the MSI as an artifact without creating a tag or release.
 
 To prepare a release, push a new `v`-prefixed tag from the commit to release, such as `v1.0.22a`. The workflow builds that tagged source and, only if the build succeeds, attaches the MSI and generated notes to a draft on **Releases**. GitHub adds the tagged source archives when the release is published. Review the notes and test the MSI before publishing the draft. Use a new tag for each release rather than overwriting an existing release.
