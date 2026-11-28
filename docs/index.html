@@ -3,93 +3,114 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="WavCrusher v1.0.21a cuts large WAV and lossless music collections to observed 30-50% archive sizes with verified pure-lossless WavPack, byte-for-byte restore checks, and a local Windows app.">
+  <meta name="description" content="WavCrusher is a free, open-source Windows player and lossless WAV compressor. Play WavPack directly, verify every conversion, and restore the original WAV byte for byte.">
   <meta name="theme-color" content="#121816">
-  <title>WavCrusher v1.0.21a - Verified lossless WAV archiving</title>
+  <title>WavCrusher | Free lossless audio player and WAV compressor</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preload" href="assets/wavcrusher-archive-workstation.png" as="image">
   <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <a class="brand" href="#top" aria-label="WavCrusher home"><span class="brand-mark" aria-hidden="true">W</span><span>WavCrusher</span></a>
     <nav aria-label="Primary">
-      <a href="#fit">Who it helps</a>
       <a href="#features">Features</a>
-      <a href="#proof">Proof</a>
-      <a href="RELEASE_NOTES.md">Release</a>
-      <a href="USER_GUIDE.md">Guide</a>
+      <a href="guide.html">User guide</a>
+      <a href="#open-source">License</a>
+      <a href="https://github.com/asparks1987/WavCrusher">GitHub</a>
     </nav>
   </header>
   <main id="main">
     <section id="top" class="hero">
-      <img class="hero-image" src="assets/wavcrusher-archive-workstation.png" alt="Studio archive workstation with drives, waveform sheets, and verified archive blocks">
+      <img class="hero-image" src="assets/wavcrusher-archive-workstation.png" alt="">
       <div class="hero-overlay"></div>
       <div class="hero-content">
-        <p class="eyebrow">v1.0.21a alpha for Windows 10/11 x64</p>
-        <h1>Crush huge WAV folders without crushing trust.</h1>
-        <p class="lede">WavCrusher turns bulky WAV masters, stems, recordings, and lossless music archives into verified pure-lossless WavPack packages. Current real-world runs are consistently landing around 30-50% of original WAV size.</p>
+        <p class="eyebrow">Free and open source / Windows 10 and 11 x64</p>
+        <h1>Smaller files. Every byte intact.</h1>
+        <p class="lede">Play your lossless music directly from WavPack. Shrink bulky WAV collections, verify every conversion, and recover the complete original when you need it.</p>
         <div class="actions">
-          <a class="button primary" href="USER_GUIDE.md">Start with the user guide</a>
-          <a class="button secondary" href="RELEASE_NOTES.md">Read v1.0.21a notes</a>
+          <a class="button primary" href="https://github.com/asparks1987/WavCrusher/releases">GitHub releases</a>
+          <a class="button secondary" href="guide.html">Read the user guide</a>
         </div>
-        <dl class="promise-grid" aria-label="Core promises">
-          <div><dt>Observed size</dt><dd>Often 30-50% of WAV bytes</dd></div>
-          <div><dt>Archive format</dt><dd>Standard .wv files</dd></div>
-          <div><dt>Verified means</dt><dd>Byte-for-byte restored WAV</dd></div>
+        <p class="release-note"><strong>Version note:</strong> This site describes the current source build. The v1.0.21a alpha installer predates the player. Check the release notes before downloading, or <a href="guide.html#get-started">build the current player from source</a>.</p>
+        <dl class="promise-grid" aria-label="Core capabilities">
+          <div><dt>Direct playback</dt><dd>WAV and lossless WavPack</dd></div>
+          <div><dt>Source playback format</dt><dd>Up to 32-bit / 48 kHz</dd></div>
+          <div><dt>Verified means</dt><dd>Byte-for-byte WAV recovery</dd></div>
         </dl>
       </div>
     </section>
-    <section id="fit" class="section split">
+
+    <section class="section split product-section" aria-labelledby="listen-heading">
       <div>
-        <p class="eyebrow dark">Built for cold audio storage</p>
-        <h2>Your WAV library is valuable. It does not have to stay enormous.</h2>
-        <p>WAV is dependable, but it is brutally inefficient for finished collections that rarely need instant playback. WavCrusher is made for archived albums, exported stems, field recordings, podcast masters, sample-source folders, oral histories, and personal lossless music collections where observed 30-50% archive sizes can reclaim serious disk space. Exact ratios remain content-dependent.</p>
+        <p class="eyebrow dark">An archive you can listen to</p>
+        <h2 id="listen-heading">Keep the compressed track in rotation.</h2>
+        <p>Open a folder of WAVs or WavPack files, find a track, and press play. The retro deck puts a live spectrogram and queue on one screen. Save playlists, reorder tracks, shuffle, and repeat.</p>
+        <p>WavPack streams straight into playback without writing a temporary WAV. The player shows the source format separately from the Windows shared mix.</p>
+        <a class="text-link" href="guide.html#listen">See how playback works</a>
       </div>
-      <div class="list-panel">
-        <h3>Great fit</h3>
-        <ul>
-          <li>Large WAV trees you want to keep lossless.</li>
-          <li>Finished projects that are mostly sitting on drives.</li>
-          <li>Collections where metadata chunks and exact wrapper bytes matter.</li>
-          <li>Offline archives that need readable manifests and recovery instructions.</li>
-        </ul>
-        <h3>Use another copy for</h3>
-        <ul>
-          <li>Daily playback libraries that need instant app compatibility.</li>
-          <li>Active DAW sessions still being edited.</li>
-          <li>Lossy delivery, streaming, normalization, or mastering changes.</li>
-        </ul>
-      </div>
+      <figure class="deck-figure">
+        <div class="deck-illustration" aria-hidden="true">
+          <div class="deck-screen">
+            <span>WAVCRUSHER / SIGNAL VIEW</span>
+            <strong>Midnight Frequencies</strong>
+            <div class="deck-spectrum"></div>
+          </div>
+          <div class="deck-queue">
+            <span>PLAY QUEUE</span>
+            <small>Midnight Frequencies</small>
+            <small>Room Tone</small>
+            <small>Field Notes</small>
+          </div>
+          <div class="deck-transport"><i></i><div></div></div>
+        </div>
+        <figcaption>Illustration of the current Now Playing deck</figcaption>
+      </figure>
     </section>
-    <section id="features" class="section feature-section">
+
+    <section id="features" class="section feature-section product-section">
       <div class="section-heading">
-        <p class="eyebrow dark">Current capabilities</p>
-        <h2>More than a compressor. A practical archive workstation.</h2>
+        <p class="eyebrow dark">From daily listening to long-term storage</p>
+        <h2>One library. Three ways to work.</h2>
       </div>
       <div class="feature-grid">
-        <article><h3>Verified archival</h3><p>Encode, restore, compare full-file SHA-256, then publish the final `.wv` only after proof.</p></article>
-        <article><h3>Detailed progress</h3><p>Overall and current-file progress bars keep long jobs legible instead of mysterious.</p></article>
-        <article><h3>30-50% observed sizes</h3><p>Current suitable WAV collections are consistently landing around 30-50% of original size, with every file's actual ratio shown.</p></article>
-        <article><h3>Original locations</h3><p>Loaded restore packages show where each archived WAV originally came from.</p></article>
-        <article><h3>Multi-core throughput</h3><p>Multiple files can archive in parallel within bounded worker limits for faster large batches.</p></article>
-        <article><h3>v1.0.21a MSI</h3><p>The official alpha installer is self-contained, installs to Program Files, creates a desktop shortcut, and bundles WavPack sidecars.</p></article>
+        <article><h3>Play locally</h3><p>Drop files or folders into a searchable library. Play mono or stereo WAV and pure-lossless WavPack, including 32-bit integer and 32-bit float sources at 48 kHz.</p></article>
+        <article><h3>Compress and restore tracks</h3><p>Save a verified <code>.wv</code> beside the WAV or in another folder on the same drive. Restore a standalone WAV without overwriting an existing file. Standalone jobs always keep the originals.</p></article>
+        <article><h3>Back up folders</h3><p>Archive a WAV collection into a verified <code>.tar.gz</code> with a manifest. See per-track sizes and original locations, then restore to a chosen folder or to the recorded locations.</p></article>
+      </div>
+      <p class="section-aside">On suitable collections, earlier runs produced archives around <strong>30&ndash;50% of their original WAV size</strong>. Savings depend on the audio; WavCrusher shows the measured size for each conversion.</p>
+    </section>
+
+    <section id="open-source" class="section split product-section">
+      <div>
+        <p class="eyebrow dark">Built to be shared</p>
+        <h2>Free downloads. Open code.</h2>
+        <p>WavCrusher was created by <strong>Aryn Mikel Sparks</strong>, the original developer. The project's own downloads are free. The Windows app works locally without an account, audio uploads, or telemetry.</p>
+        <a class="text-link" href="https://github.com/asparks1987/WavCrusher">Explore the source on GitHub</a>
+      </div>
+      <div class="list-panel">
+        <h3>MIT licensed</h3>
+        <p>Use, study, modify, and share WavCrusher, including for commercial use. When sharing copies or substantial portions of WavCrusher, keep the copyright and MIT permission notices so the original authorship stays with the project.</p>
+        <p>A public thank-you to Aryn is appreciated, not an extra license condition. Bundled WavPack tools carry their own upstream license.</p>
+        <a class="text-link" href="https://github.com/asparks1987/WavCrusher/blob/main/LICENSE">Read the project license</a>
       </div>
     </section>
+
     <section id="proof" class="section proof-band">
       <div class="section-heading">
         <p class="eyebrow">Lossless with receipts</p>
-        <h2>Every Verified item has to survive a real restore.</h2>
+        <h2>Every verified item survives a real restore.</h2>
+        <p>A good playback session is not proof of file integrity. Verification compares the entire restored WAV, including the original wrapper and metadata bytes.</p>
       </div>
       <div class="proof-grid">
-        <article><span>01</span><h3>Hash the original WAV</h3><p>WavCrusher streams SHA-256 over the full source file, not only decoded samples.</p></article>
-        <article><span>02</span><h3>Encode losslessly</h3><p>The pinned WavPack encoder creates a standard `.wv` file using the archival profile.</p></article>
-        <article><span>03</span><h3>Restore in scratch space</h3><p>The archive is decoded away from the source so verification never depends on wishful thinking.</p></article>
-        <article><span>04</span><h3>Compare whole-file SHA-256</h3><p>Only matching length and full-file hash allow the item to become Verified.</p></article>
+        <article><span>01</span><h3>Hash the original</h3><p>Read every byte of the source WAV and calculate its SHA-256.</p></article>
+        <article><span>02</span><h3>Encode losslessly</h3><p>Write a standard WavPack archive with the bundled, pinned encoder.</p></article>
+        <article><span>03</span><h3>Decode independently</h3><p>Restore the candidate to scratch space without changing its original WAV wrapper.</p></article>
+        <article><span>04</span><h3>Compare and publish</h3><p>Require matching length and SHA-256 before publishing the verified <code>.wv</code>. Backup packages also get an extraction and payload comparison.</p></article>
       </div>
+      <p class="proof-link"><a href="guide.html#verification">Read the verification and source-retention rules</a></p>
     </section>
   </main>
 </body>

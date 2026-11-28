@@ -59,6 +59,7 @@ public partial class Form1 : Form
         _compressor = new WavPackCliCompressor(tools.WavPackPath, tools.WvUnpackPath);
         _scanner = new FileSystemWaveFileScanner();
         _wvunpackPath = Path.GetFullPath(tools.WvUnpackPath);
+        LoadMusicLibrary();
 
         filesGrid.AutoGenerateColumns = false;
         filesGrid.DataSource = _rows;
@@ -619,13 +620,13 @@ public partial class Form1 : Form
             return;
         }
 
-        var restoreStaging = Path.Combine(_loadedPackageStagingRoot, "restore", Guid.NewGuid().ToString("N"));
-        Directory.CreateDirectory(restoreStaging);
-
+        string? restoreStaging = null;
         _operationCancellation = new CancellationTokenSource();
         SetBusy(true);
         try
         {
+            // Keep WvUnpack's output argument short even when the package path or WAV name is long.
+            restoreStaging = Directory.CreateTempSubdirectory("WavCrusher-Restore-").FullName;
             InitializeProgressUi(_loadedManifest.Items.Count, mode == RestoreMode.OriginalLocations ? "Restore progress (original locations)" : "Restore progress");
             var restoredCount = 0;
             var verifiedCount = 0;
@@ -712,7 +713,7 @@ public partial class Form1 : Form
                     continue;
                 }
 
-                var tempRestorePath = Path.Combine(restoreStaging, $"{Path.GetFileName(archiveEntryPath)}.{Guid.NewGuid():N}.wav");
+                var tempRestorePath = Path.Combine(restoreStaging, $"{completedItems.ToString(CultureInfo.InvariantCulture)}.wav");
                 UpdateCurrentItemProgressUi(row.RelativePath, "Decoding restore", true);
                 var decodeResult = await RunWvUnpackAsync(archiveEntryPath, tempRestorePath, _operationCancellation.Token).ConfigureAwait(true);
                 if (!decodeResult.Succeeded || decodeResult.ExitCode != 0)
@@ -788,7 +789,7 @@ public partial class Form1 : Form
         }
         finally
         {
-            if (Directory.Exists(restoreStaging))
+            if (restoreStaging is not null && Directory.Exists(restoreStaging))
             {
                 Directory.Delete(restoreStaging, recursive: true);
             }
@@ -1207,6 +1208,7 @@ public partial class Form1 : Form
 
     private void SetBusy(bool busy)
     {
+        SetLibraryJobBusy(busy);
         scanButton.Enabled = !busy;
         archiveButton.Enabled = !busy && _rows.Count > 0;
         restoreButton.Enabled = !busy && _loadedManifest is not null;
@@ -1480,7 +1482,7 @@ public partial class Form1 : Form
     }
 
     private static int GetArchiveWorkerCount(int itemCount) =>
-        Math.Max(1, Math.Min(Environment.ProcessorCount, itemCount));
+        Math.Max(1, Math.Min(Environment.ProcessorCount - 1, itemCount));
 
     private sealed class AboutDialog : Form
     {
@@ -1504,7 +1506,7 @@ public partial class Form1 : Form
 
             var authorLabel = new Label
             {
-                Text = "Developer: Aryn Mikel Sparks",
+                Text = "Original developer: Aryn Mikel Sparks",
                 AutoSize = true,
                 Dock = DockStyle.Top
             };
@@ -1546,6 +1548,7 @@ public partial class Form1 : Form
                 Dock = DockStyle.Fill,
                 Text =
                     "MIT License\r\n\r\n" +
+                    "Copyright (c) 2026 Aryn Mikel Sparks\r\n" +
                     "Copyright (c) 2026 WavCrusher contributors\r\n\r\n" +
                     "Permission is hereby granted, free of charge, to any person obtaining a copy\r\n" +
                     "of this software and associated documentation files (the \"Software\"), to deal\r\n" +

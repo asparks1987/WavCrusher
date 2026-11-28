@@ -8,12 +8,13 @@ A WavCrusher release must be:
 - Independently recoverable with visible standard WavPack tools.
 - Traceable to source, SDK, and dependency versions.
 - Verifiable with release checksums.
-- Complete with licenses and local documentation.
+- Complete with the project MIT license, upstream notices, and local documentation.
+- Available at no cost from [GitHub Releases](https://github.com/asparks1987/WavCrusher/releases), with attribution to Aryn Mikel Sparks as the original developer.
 - Conservative about auto-update and installation side effects.
 
 ## 2. Release form
 
-The v1.0.21a build produces a **self-contained Windows x64 MSI installer** plus a published application folder under `artifacts/`. The installer gives normal users a familiar setup flow, desktop shortcut, and themed icon while preserving the recovery principle: WavPack sidecars remain visible in the installed payload.
+The build script produces a **self-contained Windows x64 MSI installer** plus a published application folder under `artifacts/`. The installer gives users a setup flow, desktop shortcut, and themed icon. WavPack sidecars remain visible in the installed payload. The v1.0.21a alpha installer predates the current player; do not advertise player features for that historical artifact.
 
 Current installed layout:
 
@@ -21,6 +22,8 @@ Current installed layout:
 C:\Program Files\WavCrusher\
   WavCrusher.WinForms.exe
   WavCrusher.*.dll
+  LICENSE
+  THIRD_PARTY_NOTICES.md
   wavpack.exe
   wvunpack.exe
   third_party/wavpack/
@@ -43,16 +46,18 @@ A portable ZIP can still be added later as a secondary artifact because it is co
 ## 3. Build command
 
 ```powershell
-.\buildwavcrusher.ps1 -NoRestore
+.\buildwavcrusher.ps1
 ```
 
-For the official v1.0.21a alpha release:
+To supply a release label without a prompt:
 
 ```powershell
-.\buildwavcrusher.ps1 -ProductVersion 1.0.21a -NoRestore
+.\buildwavcrusher.ps1 -ProductVersion <version>
 ```
 
 The script publishes `win-x64` self-contained, prompts for a version when one is not provided, generates the themed application icon, copies WavPack sidecars, bootstraps WiX Toolset locally under `artifacts/tools/`, and builds the MSI.
+
+The installer license page uses the repository's `LICENSE`; the installed and portable application folders keep that file and the third-party notices. Use `-NoRestore` only after restoring the matching Windows x64 publish dependencies.
 
 Do not enable trimming unless the complete WinForms application and serialization paths are tested. Do not enable Native AOT merely for packaging simplicity.
 
@@ -108,7 +113,7 @@ Version 1 should not contain an auto-updater or executable downloader. The About
 
 The MSI installer is now part of the alpha release tooling. It must continue to satisfy:
 
-- Per-machine install to `C:\Program Files\WavCrusher`.
+- Per-machine install defaults to `C:\Program Files\WavCrusher`, with a directory selector.
 - Desktop shortcut creation.
 - Standard-user app operation after install.
 - Uninstall that never touches archive/source/user content.
@@ -125,9 +130,9 @@ The dependency-free site under `/docs` can be deployed from the repository. It m
 - Match actual release status.
 - Use no trackers, external fonts, or CDNs.
 - Sell the observed 30-50% archive-size results for suitable WAV collections while avoiding guaranteed compression promises.
-- Link to source, release checksums, docs, and recovery instructions once those exist.
+- Link to the source repository, GitHub Releases, and the browser user guide.
 - Keep "Verified means byte-for-byte restored" precise and prominent.
-- Link to `RELEASE_NOTES.md` for the current GitHub release notes.
+- Treat `RELEASE_NOTES.md` as historical when it documents v1.0.21a. Before posting a player MSI on GitHub, run the [player release gates](PLAYER.md#before-releasing-a-player-build), including a clean-machine install.
 
 ## 11. Archiving the project itself
 

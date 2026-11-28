@@ -392,7 +392,7 @@ partial class Form1
         AutoScaleDimensions = new SizeF(7F, 15F);
         AutoScaleMode = AutoScaleMode.Font;
         ClientSize = new Size(1040, 680);
-        Controls.Add(rootLayout);
+        InitializePlayer(rootLayout);
         MinimumSize = new Size(860, 560);
         StartPosition = FormStartPosition.CenterScreen;
         Text = "WavCrusher";

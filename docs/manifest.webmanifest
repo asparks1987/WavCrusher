@@ -1,11 +1,11 @@
 ﻿{
   "name": "WavCrusher Documentation",
   "short_name": "WavCrusher",
-  "description": "WavCrusher v1.0.21a verified lossless WAV archiving documentation.",
+  "description": "Free and open-source lossless playback, WAV compression, and recovery documentation.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#071722",
-  "theme_color": "#071722",
+  "background_color": "#121816",
+  "theme_color": "#121816",
   "icons": [
     {
       "src": "favicon.svg",

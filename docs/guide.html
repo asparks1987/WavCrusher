@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Learn to play, compress, back up, and restore WAV and WavPack files with the free, MIT-licensed WavCrusher Windows app.">
+  <meta name="theme-color" content="#121816">
+  <title>User guide | WavCrusher</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">W</span><span>WavCrusher</span></a>
+    <nav aria-label="Primary">
+      <a href="index.html#features">Features</a>
+      <a href="guide.html" aria-current="page">User guide</a>
+      <a href="https://github.com/asparks1987/WavCrusher/releases">Releases</a>
+    </nav>
+  </header>
+  <main id="main">
+    <div class="guide-hero">
+      <p class="eyebrow">WavCrusher / Documentation</p>
+      <h1>Play, compress, recover.</h1>
+      <p class="lede">A practical guide to using WavCrusher as both a local lossless player and a verified WAV archive tool.</p>
+    </div>
+    <div class="guide-layout">
+      <nav class="guide-toc" aria-label="On this page">
+        <strong>On this page</strong>
+        <a href="#get-started">Install or build</a>
+        <a href="#listen">Listen and use playlists</a>
+        <a href="#compress">Compress tracks</a>
+        <a href="#restore">Restore an original WAV</a>
+        <a href="#packages">Create and restore backups</a>
+        <a href="#verification">Verification and source safety</a>
+        <a href="#troubleshooting">Troubleshooting</a>
+        <a href="#license">License and credits</a>
+      </nav>
+      <article class="guide-copy">
+        <section id="get-started">
+          <h2>Install or build</h2>
+          <p>WavCrusher targets Windows 10 and 11 x64. Start at <a href="https://github.com/asparks1987/WavCrusher/releases">GitHub Releases</a> for official free downloads. A self-contained MSI bundles the .NET runtime and the WavPack tools, so a separate codec or runtime installation is not needed for that MSI.</p>
+          <aside class="guide-note"><strong>Which version?</strong> The v1.0.21a alpha predates the player. This guide describes the current source build. Use an installer whose notes list player support, or build from the repository.</aside>
+          <p>From a local checkout of the <a href="https://github.com/asparks1987/WavCrusher">GitHub repository</a> with the .NET 10 SDK installed:</p>
+          <pre><code>dotnet build WavCrusher.sln
+dotnet run --project src/WavCrusher.WinForms --no-build</code></pre>
+          <p>To package an installer from source, run <code>.\buildwavcrusher.ps1</code> from the repository root and enter a version when prompted. The script writes the published app and MSI under <code>artifacts</code>.</p>
+        </section>
+
+        <section id="listen">
+          <h2>Listen and use playlists</h2>
+          <ol>
+            <li>Use <strong>Open tracks...</strong> from Now Playing, or use <strong>Add files...</strong>, <strong>Add folder...</strong>, or drag and drop in <strong>Library</strong>. The library references the files where they are; it doesn't duplicate the audio.</li>
+            <li>Find a track by title, artist, album, or filename. WavPack APEv2 text tags are used when available. Untagged tracks use their filenames.</li>
+            <li>Double-click a library track to play from the visible list, or select tracks and choose <strong>Queue selected</strong>.</li>
+            <li>In <strong>Now Playing</strong>, move tracks up or down, remove queue entries, or turn on shuffle or repeat. Enter a playlist name and choose <strong>Save queue</strong>; select it later and choose <strong>Load playlist</strong>.</li>
+          </ol>
+          <p>The shared transport has play, pause, stop, previous, next, seek, volume, and mute. The spectrogram visualizes the decoded track. <strong>Remove from library</strong> removes the catalog entry, not the media file.</p>
+          <p><strong>Playback scope:</strong> mono and stereo PCM WAV and pure-lossless WavPack, up to 32-bit integer or 32-bit IEEE float at 48 kHz. Hybrid WavPack, DSD, multichannel, and higher rates are outside the tested player scope. The compression workflow is separate. The displayed Windows shared mix can differ from the source format; it is not a bit-perfect hardware-output claim.</p>
+          <p>The local catalog, playlists, and standalone verification evidence are saved under <code>%LOCALAPPDATA%\WavCrusher\library-v1.json</code>. Keep a backup of that file if you want to retain that evidence and your playlists.</p>
+        </section>
+
+        <section id="compress">
+          <h2>Compress selected tracks</h2>
+          <ol>
+            <li>In <strong>Library</strong>, select one or more WAVs.</li>
+            <li>Click <strong>Compress to library...</strong> and choose the output folder. The same folder, a parent folder, or another folder on the same drive is allowed. Output folder links and junctions are not allowed.</li>
+            <li>Wait for verification. For a verified conversion, the library adds the new, directly playable <code>.wv</code> and records the measured original and compressed sizes and the verification hashes.</li>
+          </ol>
+          <p>Standalone compression always keeps your source WAV. It does not make a backup package or use the package source-removal option. Compression savings vary with the track.</p>
+        </section>
+
+        <section id="restore">
+          <h2>Restore an original WAV</h2>
+          <p>Select a <code>.wv</code> in <strong>Library</strong> and choose <strong>Restore original WAV...</strong>. Select a folder without an existing WAV of the same name. You can restore beside the <code>.wv</code> if the WAV isn't already there.</p>
+          <p>If the library has verification evidence, WavCrusher checks the archive hash and the recovered WAV's length and SHA-256. An imported <code>.wv</code> can be decoded without that evidence, but WavCrusher cannot independently prove equality to an original it has never seen.</p>
+          <h3>Recover without WavCrusher</h3>
+          <p>A <code>.wv</code> is a standard WavPack file. Use the upstream decoder, select a new output path, and compare its hash with the original WAV hash if one is available:</p>
+          <pre><code>.\wvunpack.exe --no-overwrite "D:\Music\Track.wv" -o "D:\Recovered\Track.wav"
+Get-FileHash "D:\Recovered\Track.wav" -Algorithm SHA256</code></pre>
+          <p>For exact recovery, don't add options that force a new WAV header, output raw samples, normalize floats, or convert the format.</p>
+        </section>
+
+        <section id="packages">
+          <h2>Create and restore backup packages</h2>
+          <h3>Create a package</h3>
+          <ol>
+            <li>Open <strong>Archive &amp; Restore</strong>. Select a source folder, enable <strong>Include subfolders</strong> if needed, and choose an output folder that is neither inside nor above the source tree. The two folders can be on the same drive.</li>
+            <li>Click <strong>Scan</strong>, check the file list, then choose <strong>Create package</strong>. Review the per-item and overall progress.</li>
+            <li>Review item statuses and the result before relying on the package. Keep the <code>.tar.gz</code> intact; it carries the standard <code>.wv</code> files and the manifest used to verify and restore them.</li>
+          </ol>
+          <h3>Restore a package</h3>
+          <ol>
+            <li>In <strong>Archive &amp; Restore</strong>, open the <code>.tar.gz</code> using the package field. Review the original file locations, sizes, and statuses shown in the list.</li>
+            <li>Choose <strong>Restore to folder</strong> or <strong>Original locations</strong>. Use a new restore folder for a recovery drill or if you don't want to write to the recorded paths.</li>
+            <li>Click <strong>Restore</strong> and review the result. The app checks recovered WAVs against the manifest before publishing them and reports any existing output as a conflict.</li>
+          </ol>
+        </section>
+
+        <section id="verification">
+          <h2>Verification and source safety</h2>
+          <p>WavCrusher hashes the entire source WAV, encodes losslessly, independently decodes the candidate, then compares the restored length and SHA-256. The byte comparison includes more than the audio samples: it also covers the original file wrapper.</p>
+          <p>For package jobs, WavCrusher also extracts the completed <code>.tar.gz</code> and compares its contents to the verified payload. Playing a file is never a substitute for these checks.</p>
+          <aside class="guide-note"><strong>Permanent removal is optional.</strong> Leave <strong>Remove source files after verified package creation</strong> unchecked to keep all sources. If you confirm it, cleanup is only for verified items after the package passes validation and after checking that the source still matches its recorded SHA-256. Standalone jobs never remove their inputs.</aside>
+          <p>Allow space for the compressed output, temporary restored WAVs, and package verification scratch data. Store redundant copies on independent storage and do a restore drill before making retention decisions.</p>
+        </section>
+
+        <section id="troubleshooting">
+          <h2>Troubleshooting</h2>
+          <dl class="guide-answers">
+            <dt>Can I save on the same drive?</dt>
+            <dd>Yes. Library jobs can also save beside the source or in a parent folder. A recursive package job still requires non-overlapping folder trees. If a library job on an older build rejects a parent folder, use a current build or choose a separate sibling folder.</dd>
+            <dt>Why won't it write over an existing file?</dt>
+            <dd>That is intentional. Choose another destination and keep the existing copy until you know which one you need.</dd>
+            <dt>Why can't I play this file?</dt>
+            <dd>Check whether it falls within the player scope above. A WAV extension alone does not guarantee PCM. Keep unsupported or damaged originals; don't transcode them just to silence an error.</dd>
+            <dt>Why do I see 32-bit source but a different output format?</dt>
+            <dd>The source and Windows shared mix are reported separately. A device or its Windows settings may use a different format.</dd>
+            <dt>Why might there be less space saved than expected?</dt>
+            <dd>WavPack savings depend on the structure of the audio. For an individual track, read the measured sizes instead of treating earlier 30&ndash;50% archive sizes as a guarantee.</dd>
+          </dl>
+        </section>
+
+        <section id="license">
+          <h2>License and credits</h2>
+          <p><strong>Original developer: Aryn Mikel Sparks.</strong> Official WavCrusher downloads are free. WavCrusher's code and documentation are MIT-licensed: use, modify, and share them, including for commercial use, while keeping the copyright and permission notices in copies or substantial portions. Public credit is appreciated, not an additional license condition.</p>
+          <p>WavPack is a separate project under its own license. Keep its upstream notices with redistributed WavPack binaries.</p>
+          <ul>
+            <li><a href="https://github.com/asparks1987/WavCrusher/blob/main/LICENSE">Project MIT license</a></li>
+            <li><a href="https://github.com/asparks1987/WavCrusher/blob/main/CONTRIBUTING.md">Contributing guide</a></li>
+            <li><a href="https://github.com/asparks1987/WavCrusher/blob/main/docs/ARCHIVE_SAFETY_SPEC.md">Archive safety specification</a></li>
+            <li><a href="https://github.com/asparks1987/WavCrusher/blob/main/THIRD_PARTY_NOTICES.md">Third-party notices</a></li>
+          </ul>
+        </section>
+      </article>
+    </div>
+  </main>
+</body>
+</html>

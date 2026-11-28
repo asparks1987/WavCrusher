@@ -1,237 +1,91 @@
-﻿# User Guide
+# WavCrusher User Guide
 
-> This guide describes WavCrusher v1.0.21a alpha and the version 1 safety model.
+This guide describes the current source build for Windows 10/11 x64. The v1.0.21a alpha predates the player. Go to [GitHub Releases](https://github.com/asparks1987/WavCrusher/releases) for free official downloads and check the release notes for the features in that installer. The [browser guide](guide.html) covers the same everyday workflows.
 
-## 1. What WavCrusher does
+## 1. Start the player
 
-WavCrusher stores WAV files more compactly as lossless WavPack `.wv` files. It keeps the folder layout, restores every candidate archive to temporary storage, and checks that the restored WAV is byte-for-byte identical before calling the archive verified.
-
-Recent real-world WavCrusher v1.0.21a alpha runs are consistently producing archives around **30-50% of the original WAV size** on suitable collections. Your exact result depends on the audio, but the app shows original bytes, archive bytes, and per-file compression ratio so you can see the actual savings.
-
-A successful archive can be recovered later with WavCrusher or the standard `wvunpack` program.
-
-## 2. What you still need for preservation
-
-WavCrusher is an archive-creation and verification tool, not a complete backup strategy. Keep:
-
-- At least two verified archive copies on independent storage.
-- At least one copy in another location.
-- The manifest, journal, reports, checksums, WavPack decoder, license, and documentation with each archive set.
-- A schedule for periodic audits and storage replacement.
-
-Make source-retention decisions only after verified `.wv` creation, verified `.tar.gz` packaging, multiple copies, and a recovery drill. The opt-in cleanup checkbox can delete source files after each file and the package both pass verification.
-
-## 3. Before you begin
-
-Prepare:
-
-1. A source folder containing WAV files.
-2. A separate destination folder with enough free space.
-3. Time for maximum compression and full verification; this profile intentionally favors size over speed.
-4. Stable power and storage where possible.
-
-The destination must not be the source, inside the source, or a parent of the source. This avoids recursion and accidental mixing.
-
-## 4. The Archive workspace
-
-### Step 1 â€” Choose folders
-
-- **Source folder:** WavCrusher reads `.wav` files recursively.
-- **Archive folder:** WavCrusher creates mirrored `.wv` files and a `.wavcrusher` evidence folder.
-
-Example:
-
-```text
-D:\Audio Masters\Project A\Mix.wav
-E:\WAV Archive\Project A\Mix.wv
-```
-
-WavCrusher does not follow symbolic links, junctions, or other directory reparse points. Skipped locations appear as warnings.
-
-### Step 2 â€” Scan
-
-Select **Scan folder**. The app shows:
-
-- WAV count and total source size.
-- Planned output paths.
-- Existing-output conflicts.
-- Unreadable/unsupported files.
-- Reparse-point skips.
-- Destination free space.
-- An estimated archive-size range. Recent observed archive sizes are often 30-50% of source bytes, but the estimate remains content-dependent.
-
-The estimate is not a promise. Silence and structured audio may compress greatly; high-resolution noise may compress little.
-
-### Step 3 â€” Review
-
-Resolve destination conflicts before starting. Version 1 never silently overwrites an existing archive. A conflict is not considered a success.
-
-Confirm that:
-
-- The roots are correct.
-- The output mapping looks right.
-- Important warnings are understood.
-- The source is not being actively recorded to or edited.
-
-### Step 4 â€” Start verified archive
-
-Select **Start verified archive**. For each WAV, the app:
-
-1. Hashes the complete original file.
-2. Encodes a temporary pure-lossless WavPack archive.
-3. Requires WavPackâ€™s own verification.
-4. Restores the temporary archive to a temporary WAV.
-5. Compares the complete restored WAV hash with the original.
-6. Hashes the archive.
-7. Publishes the final `.wv` only after all checks pass.
-8. Records durable evidence.
-9. Builds the final `.tar.gz` package.
-10. Extracts and compares the packaged payload bytes before reporting package completion.
-11. If enabled, removes source files only for items that passed verification and have successfully built a verified package.
-
-### Step 5 â€” Read status correctly
-
-- **Verified:** Complete round-trip proof passed and evidence was recorded.
-- **Failed:** A required stage failed; the reason and safe next action are shown.
-- **Conflict:** The intended output already exists or two inputs map to the same output.
-- **Skipped:** The app intentionally did not process the item and states why.
-- **Cancelled:** Work did not finish and is not verified.
-
-â€œEncodedâ€ is an intermediate stage, not success.
-
-### Pause and cancel
-
-- **Pause:** Stops starting new files. Active files normally finish their current pipeline safely.
-- **Cancel:** Stops scheduling, terminates active WavPack processes safely, records cancellation, and removes operation-owned temporary files according to policy.
-
-Cancellation preserves a coherent operation record that can be inspected/resumed.
-
-## 5. Completion and reports
-
-The completion view shows separate counts for verified, failed, conflict, skipped, and cancelled items. Export or retain:
-
-- Manifest JSON.
-- Operation journal JSONL.
-- JSON report.
-- Human-readable HTML report.
-
-Do not rely only on a screenshot or the green status icon. The manifest and archive hashes are the durable evidence.
-
-## 6. Resume an interrupted operation
-
-When WavCrusher finds an incomplete operation under the destinationâ€™s `.wavcrusher` folder, it offers an inspection.
-
-Resume performs fresh validation. It does not assume that an existing `.wv` is valid. Completed items may be recognized only when evidence and current hashes agree. Incomplete temporary files are classified and never promoted solely because they look large or complete.
-
-A changed source is re-planned or failed according to the current operation rather than silently associated with old evidence.
-
-## 7. The Audit workspace
-
-Audits help detect storage changes over time.
-
-### Archive hash audit
-
-Recalculates SHA-256 of each `.wv` and compares it with the manifest. This detects changed bytes but does not itself decode the file.
-
-### Decoder integrity audit
-
-Uses `wvunpack` to test decoder-level integrity. It is deeper than a simple existence check, but does not compare with the original WAV unless a restore comparison is selected.
-
-### Whole-file source comparison
-
-Where original WAVs are available, WavCrusher decodes each archive to scratch storage and compares complete-file SHA-256 against the original. This is the strongest current-source audit.
-
-### Recovery sample
-
-For offline archive copies where originals are not mounted, decode selected or all `.wv` files to scratch storage and compare the restored hash to the original hash recorded in the manifest.
-
-Audit reports clearly state which depth was run. â€œHash matchedâ€ must not be confused with â€œfull recovery drill completed.â€
-
-## 8. The Restore workspace
-
-### Step 1 â€” Select archive set
-
-Choose the manifest or archive root. WavCrusher validates its format and paths.
-
-### Step 2 â€” Select a separate restore folder
-
-Restore does not overwrite existing WAVs. Review conflicts and available space.
-
-### Step 3 â€” Preview
-
-The app reconstructs the original relative paths and shows all planned targets.
-
-### Step 4 â€” Restore and verify
-
-For each item, `wvunpack` restores the stored original WAV wrapper. WavCrusher hashes the restored file and compares it with the original complete-file SHA-256 in the manifest.
-
-Only a matching file is marked **Verified restored**.
-
-## 9. Emergency recovery without WavCrusher
-
-Each `.wv` is a standard file. From a command prompt in the directory containing the bundled tools:
+Open the self-contained app from its MSI or published app folder. If you want the current source build, use the .NET 10 SDK:
 
 ```powershell
-wvunpack.exe "E:\WAV Archive\Project A\Mix.wv" "D:\Recovered\Project A\Mix.wav"
+dotnet build WavCrusher.sln
+dotnet run --project src/WavCrusher.WinForms --no-build
 ```
 
-For exact original wrapper restoration, do not add options that force a fresh WAV header, normalize float audio, output raw PCM, or convert formats.
+Use **Open tracks...** in **Now Playing**, or select **Library** to add files or a folder. Dragging files or folders onto the library list works too. Library entries point to the media at its existing location. Adding or removing an entry doesn't copy or delete the media.
 
-Then calculate SHA-256 and compare it with the source hash in the manifest:
+Double-click a library track to play it, or select tracks and choose **Queue selected**. In **Now Playing**, use the live spectrogram, seek slider, volume and mute, and playlist controls. The [player guide](PLAYER.md) explains search, playlists, supported formats, and the local catalog.
+
+## 2. Compress or restore one or more selected tracks
+
+### Compress to library
+
+1. In **Library**, select the WAV files you want to convert.
+2. Choose **Compress to library...** and select an existing output folder. You can choose the source folder itself, a parent folder, or another folder on the same drive. Don't select a destination reached through a directory link or junction.
+3. Wait for verification. On success the `.wv` is added to your library, and the app remembers the measured sizes and file hashes.
+
+This action leaves the original WAV untouched. It does not make a `.tar.gz` or use the backup source-removal option. If multiple selected files have the same output name or a `.wv` already exists, choose a different destination for the conflicting item. Nothing is overwritten.
+
+### Restore original WAV
+
+1. Select the WavPack files you want to recover.
+2. Choose **Restore original WAV...** and pick a folder without an existing WAV of that name. Restoring beside a `.wv` works if the old WAV isn't still there.
+3. If the library has evidence for that item, WavCrusher compares the source archive hash and the restored WAV length and SHA-256. An imported archive without that evidence can still be decoded, but matching the original cannot be independently confirmed by the library.
+
+The WavPack input is kept. To make a recovery copy without the app, see section 6.
+
+## 3. Create a verified backup package
+
+**Archive & Restore** is for a whole folder rather than selected library files.
+
+1. Set **Source folder** and choose whether to **Include subfolders**. Set **Output folder** to a separate tree. Neither folder may contain the other; both may be on the same drive.
+2. Click **Scan** to list WAVs. Close other apps that are recording to or editing those files before starting.
+3. Click **Create package**. WavCrusher verifies each candidate `.wv` by restoring it to scratch space and matching the complete WAV length and SHA-256. The application then builds the `.tar.gz` and verifies the package by extracting it and comparing the payload.
+4. Review the result. Keep the complete `.tar.gz` and its manifest together on independent storage. Do not treat skipped, failed, conflicting, or canceled items as verified.
+
+Use enough free space for the compressed output, temporary restored WAV copies, package creation, and package verification. Smaller batches are safer when available space is limited. Earlier suitable collections retained roughly 30-50% of their original bytes as archives, but your results depend on the audio. The measured sizes are more useful than an estimate.
+
+### Optional permanent source removal
+
+**Remove source files after verified package creation** is off by default and warns before use. It applies only to verified items after both the `.wv` and final package have passed their checks and the original source hash is rechecked. It does not remove inputs from a standalone library job. Keep redundant verified copies and perform a recovery drill before enabling permanent cleanup.
+
+## 4. Restore from a package
+
+1. Open **Archive & Restore**, then open the `.tar.gz` from the package field. The application loads its manifest and shows the original locations and item details.
+2. Select **Restore to folder** or **Original locations**. A new restore folder is the safest choice for a test. Use original locations only if you intend to write to the recorded paths.
+3. Click **Restore**. The application validates the paths and compares the recovered WAV with the length and SHA-256 in the manifest before publishing it.
+4. Review restored and failed items. Existing WAVs are reported as conflicts and left alone.
+
+## 5. Understand the result
+
+- **Verified:** The complete restored WAV matched the original length and SHA-256 and the item passed the verification workflow.
+- **Failed:** A required stage did not pass; read its message before retrying.
+- **Conflict:** The target already exists or an output name is in use.
+- **Skipped:** The item was not processed.
+- **Cancelled:** The operation did not finish; do not assume the affected item is verified.
+
+A track that sounds correct is not on its own proof that its header, metadata chunks, and all other bytes still match. Verify and test your backups even if playback works.
+
+## 6. Recover with upstream WavPack
+
+Each `.wv` is a standard archive. From the directory containing the decoder in PowerShell:
 
 ```powershell
-Get-FileHash "D:\Recovered\Project A\Mix.wav" -Algorithm SHA256
+.\wvunpack.exe --no-overwrite "E:\Archive\Album\Track.wv" -o "D:\Recovered\Album\Track.wav"
+Get-FileHash "D:\Recovered\Album\Track.wav" -Algorithm SHA256
 ```
 
-## 10. Storage planning
+Use a new destination. Compare the restored hash with the original WAV hash retained in the manifest or your own records. Don't force a new WAV header, output raw samples, normalize floats, or add format-conversion options if you need the exact original file.
 
-During the archive pipeline, temporary space may be needed for:
+## 7. Common problems
 
-- The `.wv` being encoded.
-- A full restored WAV used for round-trip verification.
-- Journal/report snapshots.
+| Problem | What to do |
+|---|---|
+| A package destination overlaps the source | Pick a sibling or completely separate folder tree, on the same or another drive. A Library job does not have that tree restriction. |
+| A Library destination already exists | Choose another folder. If restoring beside the archive, check whether the original WAV is still there. |
+| A WAV is unsupported | Keep the original. The format inside a `.wav` can be unsupported even when its filename is correct. |
+| The source changed during a job | Stop recorders, editors, or sync activity touching the file and retry from a fresh scan. |
+| A round-trip or package check failed | Keep the original and any known-good backups. Inspect the failure message and retry on known-good storage with trusted tools. |
+| Playback format differs from output | The Windows shared mix and source format are shown separately. A recording's bit depth is not a claim about the device's hardware output. |
+| A playlist entry no longer plays | Check whether the source file was moved or a drive was disconnected. Library entries reference paths; they don't embed the audio. |
 
-A conservative destination/scratch-space rule is at least the total size of the largest active source WAV plus its expected archive, multiplied by the worker count, with safety margin. The appâ€™s preflight should calculate a better bound from the plan.
-
-The final WavPack archive often uses far less space than the WAV. Current observed WavCrusher runs commonly land around 30-50% of original size, but the exact ratio is content-dependent. Do not begin a huge operation with nearly full storage.
-
-## 11. Common problems
-
-### â€œSource and destination overlapâ€
-
-Select entirely separate folder trees. This is a safety rule, not a warning that can be bypassed.
-
-### â€œDestination conflictâ€
-
-A `.wv` already exists at the planned path. Move the old archive aside after investigating, choose another destination, or audit/reconcile it. WavCrusher will not overwrite it.
-
-### â€œSource changed during processingâ€
-
-An application, recorder, sync client, or user modified the WAV. Stop other activity and retry from a fresh scan.
-
-### â€œRound-trip hash mismatchâ€
-
-The decoded complete file did not match the original. The app must not publish it. Preserve the diagnostic report, verify tool hashes, test storage/RAM health, and retry on known-good storage. Treat repeated mismatches seriously.
-
-### â€œUnsupported WAVâ€
-
-The extension is `.wav`, but the internal codec/layout is not supported by the pinned WavPack toolchain. Keep the original and consult the final support matrix. Do not convert it merely to make the warning disappear unless that conversion is a separately documented preservation action.
-
-### â€œNot enough temporary spaceâ€
-
-Choose a destination/scratch location with enough room for the restored WAV and archive, reduce worker count, or archive smaller batches.
-
-### â€œTool hash mismatchâ€
-
-The bundled WavPack executable differs from approved dependency metadata. Reinstall from a trusted WavCrusher release; do not bypass the check.
-
-## 12. Recommended preservation routine
-
-1. Archive and require all desired items to be Verified.
-2. Copy the complete archive set to two or more independent destinations.
-3. Verify checksums after each copy.
-4. Perform a sample restore with plain `wvunpack`.
-5. Store a copy off-site.
-6. Audit periodically and after any media error or migration.
-7. Keep old media until the replacement copy and recovery drill pass.
-8. Keep the decoder, license, source release, and manifest documentation with the collection.
+For the exact safety contract see [Archive Safety Specification](ARCHIVE_SAFETY_SPEC.md). For questions about free use, modifications, and attribution see the [FAQ](FAQ.md) and [MIT license](../LICENSE).

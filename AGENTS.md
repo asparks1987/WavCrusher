@@ -5,8 +5,8 @@ Source code lives under `src/`:
 - `WavCrusher.Domain` for core value objects and rules.
 - `WavCrusher.Application` for use cases and ports.
 - `WavCrusher.Infrastructure` for filesystem and scanning services.
-- `WavCrusher.WavPack` for CLI integration.
-- `WavCrusher.WinForms` for the desktop UI.
+- `WavCrusher.WavPack` for CLI integration and streaming PCM decode.
+- `WavCrusher.WinForms` for the desktop UI, local library, and Windows audio output.
 
 Tests mirror the source layout under `tests/`. Shared assets, samples, and release metadata live in `docs/`, `samples/`, `third_party/`, and `tools/`.
 
@@ -30,4 +30,4 @@ Every completed task must automatically end with a git commit unless the user ex
 ## Security & Configuration Tips
 Keep source and destination roots separate, validate paths before use, and treat bundled WavPack tools as pinned dependencies under `third_party/wavpack/`. A successful archival workflow must verify each `.wv` by byte-for-byte restore and must verify the final `.tar.gz` package by extracting it and comparing packaged payload bytes before reporting completion.
 
-Source files remain untouched by default. A planned user-facing option will remove source files only after each `.wv` and the final `.tar.gz` package have passed verification checks, and it must be explicit, off by default, and fully logged when enabled.
+Source files remain untouched by default. Only the package workflow may remove sources, and only through its explicit, off-by-default option after both verification gates and the source hash recheck pass. Playback, library removal, and standalone compression never delete source audio.

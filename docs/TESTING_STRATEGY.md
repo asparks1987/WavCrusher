@@ -17,6 +17,10 @@ The strategy combines pure unit tests, Windows filesystem tests, controlled chil
 
 No mocked test can substitute for the release corpus round trip.
 
+### Player release gates
+
+The WavPack integration fixtures compare full 32-bit integer and float PCM at 48 kHz against known WAV bytes, including seeks. They do not exercise physical audio output. Before publishing a player build, run the clean-install, device, and concurrent playback checks in the [player guide](PLAYER.md).
+
 ## 3. Test layers
 
 ### 3.1 Domain unit tests

@@ -2,21 +2,22 @@
 
 ## WavPack
 
-WavCrusher is designed to distribute and invoke the WavPack command-line tools as separate sidecar executables.
+WavCrusher distributes and invokes WavPack as separate command-line executables. Aryn Mikel Sparks created WavCrusher; WavPack is a separate upstream project. The WavCrusher MIT license does not replace the licenses of its dependencies.
 
 - Project: WavPack
 - Upstream repository: <https://github.com/dbry/WavPack>
 - Official site: <https://www.wavpack.com/>
-- Planned version for initial implementation: 5.9.0
-- Upstream license: BSD-style / BSD-3-Clause files supplied by the WavPack project
+- Pinned version: 5.9.0
+- Upstream license: [WavPack license](third_party/wavpack/LICENSE)
+- Source and checksums: [dependency metadata](third_party/wavpack/dependency.json)
 
-This documentation package does **not** include WavPack binaries or reproduce the exact upstream license file. A real application release must include the unmodified license/notices taken from the exact WavPack source/binary distribution and record real SHA-256 hashes in dependency metadata.
+Keep the unmodified upstream license with redistributed WavPack binaries. The MSI includes the tools and their license under `third_party/wavpack/`.
 
-WavCrusher must not imply that WavPackâ€™s authors endorse WavCrusher.
+Distribution of WavPack does not imply that its authors endorse WavCrusher.
 
 ## .NET
 
-The planned application targets Microsoft .NET. .NET runtime and libraries have their own licenses and notices. Self-contained publication must preserve any notices required by the exact runtime and NuGet packages shipped.
+WavCrusher uses Microsoft .NET. The runtime and libraries have their own licenses and notices. Self-contained publication must preserve the notices required by the exact runtime and NuGet packages shipped.
 
 ## NuGet and other dependencies
 
@@ -30,4 +31,4 @@ Before each release:
 
 ## Website assets
 
-The provided static website uses only repository-authored HTML, CSS, JavaScript, and SVG. It intentionally has no remote fonts, icon libraries, analytics scripts, or CDN assets.
+The static website serves its markup, styles, scripts, and visual assets from the repository. It has no remote fonts, icon libraries, analytics scripts, or CDN assets.

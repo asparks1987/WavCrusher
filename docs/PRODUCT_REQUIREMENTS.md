@@ -1,14 +1,18 @@
 ﻿# Product Requirements Document
 
 **Product:** WavCrusher  
-**Document status:** v1.0.21a alpha baseline  
-**Target release:** v1.0.21a alpha  
+**Document status:** Archive alpha baseline with current player scope  
+**Release note:** v1.0.21a predates the player  
 **Primary platform:** Windows 10/11 x64  
 **UI technology:** Windows Forms on .NET 10 LTS
 
 ## 1. Product summary
 
+This is a requirements document, not a list of shipped features. See the [user guide](USER_GUIDE.md) and [player guide](PLAYER.md) for current behavior.
+
 WavCrusher is an open-source desktop application for reducing the storage footprint of WAV collections without surrendering any source information. It recursively scans a user-selected folder, writes one standard WavPack `.wv` file per WAV into a verified package, independently proves whole-file restoration, and records durable audit evidence. Current v1.0.21a alpha runs on suitable WAV collections are consistently producing archives around 30-50% of original source size.
+
+The current source includes a local library, direct WAV and WavPack playback, a Now Playing spectrogram and queue, and standalone verified compression and restore. Its player scope is mono and stereo PCM through 32-bit integer or IEEE float at 48 kHz. WavCrusher's official distribution is free under the MIT License, with attribution to original developer Aryn Mikel Sparks and project contributors.
 
 The product is aimed at recording studios, musicians, researchers, oral-history projects, sound designers, archivists, and individuals who have large WAV collections but do not want proprietary archive lock-in or lossy conversion.
 
@@ -55,7 +59,7 @@ Use an LTS runtime, open-source licensing, pinned dependencies, reproducible rel
 
 - Guaranteed globally minimal compressed size.
 - Lossy or hybrid encoding.
-- Audio editing, metadata editing, playback, transcoding, or normalization.
+- Audio editing, metadata editing, general-purpose transcoding, or normalization.
 - Cloud backup or synchronization.
 - Preservation of every filesystem-level feature such as ACLs and alternate streams.
 - macOS/Linux graphical applications.

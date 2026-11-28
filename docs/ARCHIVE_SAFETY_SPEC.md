@@ -21,7 +21,7 @@ Source WAV files are archival inputs. WavCrusher must prove the `.wv` archive an
 
 ## Path safety
 
-WavCrusher rejects overlapping source and destination roots, unsafe relative paths, traversal, reserved metadata collisions, and directory reparse-point recursion. Manifest paths are treated as untrusted and revalidated before restore.
+Scan-based package creation rejects overlapping source and destination roots. WavCrusher rejects unsafe relative paths, traversal, reserved metadata collisions, and directory reparse-point recursion. Manifest paths are treated as untrusted and revalidated before restore.
 
 ## Output safety
 
@@ -30,6 +30,12 @@ Archives are written to operation-owned temporary names first. A final `.wv` fil
 ## Package verification
 
 After the final `.tar.gz` is created, WavCrusher must decompress and extract it into a verification workspace, then compare packaged payload hashes against the staged `.wv` and manifest content. Package completion must not be reported if extracted bytes differ.
+
+## Standalone player files
+
+Library compression uses the same per-file verification chain, but does not produce a backup package and must keep all source files. Playback is read-only and never counts as full-file verification. Library removal changes only catalog metadata. Standalone restore must not overwrite an existing file, and must compare the restored byte length and SHA-256 when original evidence is available.
+
+Standalone library jobs write explicitly named outputs rather than scanning overlapping roots. They can write beside the input or to another folder on the same drive. An output must not be the input or replace an existing file or directory, and the chosen output folder must not be reached through a directory link or junction.
 
 ## Failure language
 

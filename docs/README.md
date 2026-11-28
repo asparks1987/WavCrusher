@@ -1,10 +1,22 @@
-# WavCrusher `/docs` Site
+# WavCrusher site and documentation
 
-This directory is both the dependency-free static marketing site and the main technical-documentation collection for WavCrusher v1.0.21a.
+The static GitHub Pages site starts at [index.html](index.html). It introduces the current Windows player, lossless WAV compression, verified recovery, and the free MIT-licensed project created by Aryn Mikel Sparks. [guide.html](guide.html) is the browser-friendly user guide and does not require Markdown rendering or JavaScript.
 
-WavCrusher is a local Windows tool for turning large WAV libraries into verified pure-lossless WavPack archives. It is aimed at musicians, collectors, studios, field recordists, archivists, and anyone with a lossless music collection that is too large to keep as raw WAV forever but too valuable to compress carelessly. Current alpha runs on suitable collections are consistently producing archives around 30-50% of original WAV size.
+## Documentation map
 
-## Preview locally
+| Need | Read |
+|---|---|
+| Play tracks, use the library, or manage playlists | [Player guide](PLAYER.md) |
+| Compress files, create backup packages, or restore | [User guide](USER_GUIDE.md) |
+| Understand verified status or source retention | [Archive safety specification](ARCHIVE_SAFETY_SPEC.md) |
+| Troubleshoot or check license basics | [FAQ](FAQ.md) |
+| Work with manifests and recovery | [Manifest specification](MANIFEST_SPEC.md) |
+| Build or publish a release | [Release and packaging](RELEASE_AND_PACKAGING.md) |
+| Look up the older alpha | [v1.0.21a release notes](RELEASE_NOTES.md) |
+
+The reference app is described by the user and player guides. Product requirements and architecture records may also contain historical designs or future goals; do not present those as shipped features.
+
+## Local preview
 
 From the repository root:
 
@@ -12,38 +24,12 @@ From the repository root:
 python -m http.server 8080 --directory docs
 ```
 
-Then open `http://localhost:8080/`. A local server is preferable to `file://` when checking manifest and browser behavior.
+Then open `http://localhost:8080/`. The same buildless static files can be deployed from `/docs` on GitHub Pages with local styles and assets.
 
-## Deploy
+## Publishing checklist
 
-The site can be published from `/docs` with GitHub Pages or the included Pages workflow. Before public deployment:
-
-- Confirm the displayed release status matches the current build.
-- Add real repository/release links; do not invent them.
-- Run HTML/CSS/JavaScript and accessibility checks.
-- Confirm every relative documentation link resolves.
-- Keep the site free of trackers, remote fonts, CDNs, and third-party scripts.
-- Keep compression figures qualified as observed results or estimates.
-- Keep source-retention language clear: WavCrusher verifies archives first; users remain responsible for backups and may enable post-verify source cleanup only if they want it.
-
-## Files
-
-- `index.html` - one-page product site.
-- `styles.css` - responsive visual design.
-- `app.js` - storage estimator and progressive enhancement.
-- `RELEASE_NOTES.md` - current GitHub release notes for v1.0.21a.
-- `favicon.svg`, `manifest.webmanifest`, `404.html`, `.nojekyll` - deployment support.
-- Markdown files - product, user, engineering, safety, release, and recovery documentation.
-
-## Current product copy
-
-The website may say that a file marked Verified has passed byte-for-byte restoration because the app performs an encode, restore, and complete-file hash comparison before treating an item as successful.
-
-Do not promise universal savings, every WAV variant, future-proof storage, or backup replacement. Preferred wording:
-
-- "Save serious disk space on large WAV collections."
-- "Observed archive sizes often land around 30-50% of original WAV bytes."
-- "Pure-lossless WavPack archives."
-- "Verified means restored byte-for-byte."
-- "Standard `.wv` files, no proprietary vault."
-- "Local-only: no account, cloud upload, trackers, or telemetry."
+- Direct readers to the [repository](https://github.com/asparks1987/WavCrusher) and [GitHub Releases](https://github.com/asparks1987/WavCrusher/releases). Distinguish the current source tree from the features in each published installer.
+- Keep official downloads free, recognize Aryn Mikel Sparks as the original developer, and explain that the [MIT copyright and permission notices](../LICENSE) travel with redistributed copies or substantial portions. Bundled WavPack has separate upstream notices.
+- Keep the site free of project analytics, external fonts, and CDN assets.
+- Qualify compression results and supported playback formats. Never call playback an archive integrity check.
+- Keep source removal limited to the explicitly enabled verified-package workflow.

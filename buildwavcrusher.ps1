@@ -128,7 +128,7 @@ function New-WavCrusherIcon([string]$IconPath) {
         (New-Object System.Drawing.Point 186, 100),
         (New-Object System.Drawing.Point 232, 132)
     )
-    $graphics.DrawCurve($greenPen, $wave, 0.55)
+    $graphics.DrawCurve($greenPen, [System.Drawing.Point[]]$wave, [single]0.55)
 
     $blockBrush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(232, 238, 234))
     $shadowBrush = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(90, 0, 0, 0))
@@ -202,7 +202,7 @@ function New-WixUiBitmaps([string]$AssetsRoot) {
         (New-Object System.Drawing.Point 114, 204),
         (New-Object System.Drawing.Point 146, 238)
     )
-    $g.DrawCurve($pen, $points, 0.55)
+    $g.DrawCurve($pen, [System.Drawing.Point[]]$points, [single]0.55)
     $titleFont = New-Object System.Drawing.Font "Segoe UI Black", 28, ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
     $smallFont = New-Object System.Drawing.Font "Segoe UI", 13, ([System.Drawing.FontStyle]::Regular), ([System.Drawing.GraphicsUnit]::Pixel)
     $white = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(245, 243, 236))
@@ -249,29 +249,11 @@ function ConvertTo-RtfText([string]$Value) {
 function New-InstallerTextAssets([string]$InstallerRoot, [string]$PayloadRoot) {
     $null = New-Item -Path $InstallerRoot -ItemType Directory -Force
 
-    $licenseText = @"
-MIT License
-
-Copyright (c) 2026 WavCrusher contributors
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-"@
+    $licenseSource = Join-Path $PSScriptRoot "LICENSE"
+    $licenseText = Get-Content -LiteralPath $licenseSource -Raw -Encoding UTF8
+    Copy-Item -LiteralPath $licenseSource -Destination (Join-Path $PayloadRoot "LICENSE") -Force
+    $noticesSource = Join-Path $PSScriptRoot "THIRD_PARTY_NOTICES.md"
+    Copy-Item -LiteralPath $noticesSource -Destination (Join-Path $PayloadRoot "THIRD_PARTY_NOTICES.md") -Force
 
     $licensePath = Join-Path $InstallerRoot "WavCrusher-MIT-License.rtf"
     $rtf = "{\rtf1\ansi\deff0{\fonttbl{\f0 Segoe UI;}}\fs18 " + (ConvertTo-RtfText $licenseText) + "}"
@@ -286,7 +268,7 @@ SOFTWARE.
         $readme = @"
 # WavCrusher
 
-WavCrusher is a local Windows desktop application for archiving large WAV collections into standard pure-lossless WavPack files.
+WavCrusher is a free, open-source Windows player and verified lossless WAV compressor.
 
 Author: Aryn Mikel Sparks
 Email: Aryn.sparks1987@gmail.com
@@ -298,7 +280,7 @@ Verified items have been restored and compared byte-for-byte before being report
     }
 
     $localizationPath = Join-Path $InstallerRoot "WavCrusher.en-us.wxl"
-    $welcomeDescription = "Archive large WAV collections into verified pure-lossless WavPack files. Author: Aryn Mikel Sparks. Click Next to continue."
+    $welcomeDescription = "Play WAV and WavPack files, compress WAVs losslessly, and verify byte-for-byte recovery. Free and open source under MIT. Original developer: Aryn Mikel Sparks. Click Next to continue."
     $wxl = @"
 <WixLocalization Culture="en-US" xmlns="http://wixtoolset.org/schemas/v4/wxl">
   <String Id="WelcomeDlgTitle" Value="Welcome to [ProductName] Setup" />
