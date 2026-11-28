@@ -1,20 +1,20 @@
 ﻿# Changelog
 
-All notable changes to this project should be documented here. The format is inspired by Keep a Changelog and uses semantic versioning once software releases begin.
+This changelog records notable project changes. Version labels are chosen when preparing a release, not for individual commits. Public installers are listed on [GitHub Releases](https://github.com/asparks1987/WavCrusher/releases).
 
 ## [Unreleased]
 
-### Added
+### Documentation
 
-- Full repository-ready product documentation package.
-- Product requirements, architecture, archive safety, manifest, testing, release, privacy, accessibility, and threat-model documents.
-- Binding agent instructions and phased Codex build plan.
-- Static dependency-free `/docs` marketing website.
-- Sample settings/manifest/report records.
-- GitHub issue, pull request, CI, and Pages templates.
+- Updated the GitHub Pages homepage, download and build instructions, player and library guides, archive safety, and MSI maintenance documentation.
 
-### Notes
+## [0.5.6a] - Release draft build
 
-- WavCrusher is a provisional name.
-- No application source or executable is included in this documentation package.
-- WavPack binaries and real release hashes must be acquired/verified during implementation; placeholders are not valid release evidence.
+- Added the Windows player and local library for WAV and pure-lossless WavPack, with queue, saved playlists, a spectrogram, and 32-bit source support at up to 48 kHz.
+- Added a WAV auto-add folder, missing-file detection, sortable headers, and multi-track context actions.
+- Added verified standalone WavPack compression and restore, with separate confirmation for in-place WAV replacement.
+- Kept verified folder packages, original-location restores, progress and size reporting, and separately gated source cleanup.
+- Added self-contained MSI setup, reinstall, repair, uninstall, and optional catalog cleanup. Added a GitHub Actions workflow that creates a draft release from a version tag.
+- Added an opt-in experimental float codec preview alongside the standard WavPack workflow.
+
+See the [release notes](docs/RELEASE_NOTES.md) for scope and validation limits.

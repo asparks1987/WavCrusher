@@ -17,6 +17,8 @@ The strategy combines pure unit tests, Windows filesystem tests, controlled chil
 
 No mocked test can substitute for the release corpus round trip.
 
+The [v0.5.6a tag build](https://github.com/asparks1987/WavCrusher/actions/runs/46120102477) built the Windows MSI and attached it to a draft. It does not replace Windows install, upgrade, repair, and removal checks. Verify that both removal paths preserve audio, that ordinary uninstall keeps the catalog, and that opted-in cleanup only removes app data for the current account.
+
 ### Player release gates
 
 The WavPack integration fixtures compare full 32-bit integer and float PCM at 48 kHz against known WAV bytes, including seeks. They do not exercise physical audio output. Before publishing a player build, run the clean-install, device, and concurrent playback checks in the [player guide](PLAYER.md).

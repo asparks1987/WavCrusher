@@ -1,6 +1,6 @@
 ﻿# Contributing
 
-Thanks for helping build a safer open lossless WAV archive tool.
+Thanks for contributing to WavCrusher, an open-source lossless player, verified WAV compressor, and archive tool. See the [developer guide](docs/DEVELOPER_GUIDE.md) for setup and the [release guide](docs/RELEASE_AND_PACKAGING.md) for publishing.
 
 ## Before starting
 

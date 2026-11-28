@@ -14,7 +14,7 @@ A WavCrusher release must be:
 
 ## 2. Release form
 
-The build script produces a **self-contained Windows x64 MSI installer** plus a published application folder under `artifacts/`. The installer gives users a setup flow, desktop shortcut, and themed icon. WavPack sidecars remain visible in the installed payload. The v1.0.21a alpha installer predates the current player; do not advertise player features for that historical artifact.
+The build script produces a **self-contained Windows x64 MSI installer** plus a published application folder under `artifacts/`. Setup includes a themed icon, desktop shortcut, and Start menu actions for launch, maintenance, and uninstall. WavPack sidecars and their license ship with the app. Check the [release notes](RELEASE_NOTES.md) for the features in a particular installer.
 
 For an installer-only build command, run `.\build_installer.ps1`. It uses the shared WiX builder and prompts for a version unless you pass `-ProductVersion`. The MSI shows the MIT user agreement and lets the user change the default `C:\Program Files\WavCrusher` install directory. The per-user auto-add folder is created by the app, not owned by the MSI.
 
@@ -146,7 +146,7 @@ The dependency-free site under `/docs` can be deployed from the repository. It m
 - Sell the observed 30-50% archive-size results for suitable WAV collections while avoiding guaranteed compression promises.
 - Link to the source repository, GitHub Releases, and the browser user guide.
 - Keep "Verified means byte-for-byte restored" precise and prominent.
-- Treat `RELEASE_NOTES.md` as historical when it documents v1.0.21a. Before posting a player MSI on GitHub, run the [player release gates](PLAYER.md#before-releasing-a-player-build), including a clean-machine install.
+- Keep current and historical notes distinct. Before publishing an MSI, run the [player release gates](PLAYER.md#before-releasing-a-player-build), including clean-machine install and maintenance. A successful Actions build does not exercise the installer wizard.
 
 ## 11. Archiving the project itself
 

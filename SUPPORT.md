@@ -1,8 +1,6 @@
 ﻿# Support
 
-WavCrusher is currently a documentation and build-plan package; there is no supported executable yet.
-
-Once development begins, use repository issues for reproducible bugs and feature discussions. Before public launch, add the actual repository links and maintainer contact routes rather than placeholders.
+Start with the [user guide](docs/USER_GUIDE.md) and [FAQ](docs/FAQ.md). Use [GitHub Issues](https://github.com/asparks1987/WavCrusher/issues) for reproducible bugs and feature discussions. Check [GitHub Releases](https://github.com/asparks1987/WavCrusher/releases) for published builds; otherwise use the source build instructions.
 
 ## Include in a support request
 
@@ -14,6 +12,6 @@ Once development begins, use repository issues for reproducible bugs and feature
 - Redacted report/journal excerpt.
 - Available disk space and whether storage is local/network/removable.
 
-Never upload sensitive audio merely to demonstrate a filename/path issue. Use the support-bundle redaction feature when implemented.
+Never upload sensitive audio merely to demonstrate a filename or path issue. Use a disposable fixture and redact personal paths from logs and screenshots before posting.
 
 For possible security or data-safety vulnerabilities, follow `SECURITY.md`.

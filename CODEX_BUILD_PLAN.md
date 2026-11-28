@@ -1,6 +1,6 @@
 ﻿# Codex Full-Build Plan for WavCrusher
 
-This is the implementation sequence Codex should follow after this documentation package is placed in a new repository. It is a **plan for building the app**, not permission to skip design gates. `AGENTS.md` and the archive safety specification remain binding.
+This is the original phased implementation plan, retained as a design reference. WavCrusher now has a working Windows source tree; see the [current roadmap](ROADMAP.md) and [release and packaging guide](docs/RELEASE_AND_PACKAGING.md) for remaining gates. `AGENTS.md` and the archive safety specification remain binding.
 
 ## Operating model
 

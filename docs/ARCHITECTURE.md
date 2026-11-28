@@ -1,5 +1,11 @@
 ﻿# Architecture
 
+## Current runtime map
+
+`WavCrusher.WinForms` owns Library, Now Playing, and Archive & Restore. `WavCrusher.WavPack` streams decoded PCM to Windows shared-mode audio. The local catalog stores file paths, playlists, and standalone verification evidence. A background scan indexes the auto-add folder and checks availability without moving audio.
+
+Library jobs publish individual `.wv` or `.wav` files. Folder jobs use bounded per-file work and verify the completed `.tar.gz` against the staged manifest and payload. Each route follows the [archive safety specification](ARCHIVE_SAFETY_SPEC.md), with separate opt-ins for source deletion. The sections below retain design targets; see the [user guide](USER_GUIDE.md) for current workflows.
+
 ## 1. Architectural goals
 
 WavCrusherâ€™s architecture exists to make unsafe states difficult to represent and archival evidence easy to review. It favors explicit stages, narrow adapters, immutable data, and standard files over framework cleverness.

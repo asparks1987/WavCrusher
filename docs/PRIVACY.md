@@ -1,52 +1,29 @@
-﻿# Privacy
+# Privacy
 
-## Local-only promise
+## Local use
 
-WavCrusher version 1 is designed to work entirely on the userâ€™s Windows computer. It does not require an account, internet connection, cloud service, analytics SDK, advertising system, or telemetry endpoint.
+WavCrusher plays, compresses, verifies, and restores audio on your Windows computer without a WavCrusher account or audio uploads. The app does not include advertising or telemetry. Downloading an installer or restoring source-build dependencies is separate from using the app.
 
-## Data the app reads
+## What the app reads
 
-Only after user selection, the app may read:
+- WAV and WavPack files you open, add to the Library, or select for an archive job.
+- Paths, names, basic file attributes, and supported WavPack tags for library and archive operations.
+- The saved library paths for availability checks, and WAVs in the per-user auto-add folder and its subfolders. Auto-add indexes those files where they are; it does not move them.
+- The selected package and manifest on restore, including any recorded original paths.
 
-- Paths and directory structure under selected source/archive/restore roots.
-- WAV and WavPack file bytes needed for hashing, encoding, auditing, and restoring.
-- File sizes, timestamps, and common attributes.
-- Local disk capacity.
-- Bundled WavPack executable bytes/version for identity verification.
-- Local settings and prior operation evidence.
+## What the app writes
 
-## Data the app writes
+- The library catalog, saved playlists, and standalone verification evidence in %LOCALAPPDATA%\WavCrusher\library-v1.json.
+- WAV, WavPack, and backup package outputs at the requested paths, plus operation-owned scratch files and archival evidence as needed.
 
-- `.wv` archives under the selected destination.
-- `.wavcrusher` manifests, journals, reports, and operation metadata under the destination.
-- Restored WAVs under the selected restore root.
-- Operation-owned temporary files.
-- Per-user settings and bounded diagnostic logs in a documented local app-data folder.
+Sources stay untouched by default. Separately confirmed library replacement requires a byte-for-byte round trip, saved evidence, and final source and archive hash checks. The package cleanup option requires full item and package verification and a source hash recheck. Neither workflow authorizes deleting unrelated audio.
 
-The app does not modify source WAV contents. Source files are preserved by default; if the user explicitly enables verified source cleanup, WavCrusher may delete source files only after the `.wv` archives and final `.tar.gz` package pass verification.
+Normal uninstall preserves app data. The setup wizard offers optional cleanup of the current account's catalog and known app-generated files. It does not delete audio, backups, or the auto-add folder.
 
-## Network behavior
+## Sharing information
 
-Version 1 must perform no automatic network requests. The website is static and uses no analytics, remote fonts, CDNs, or third-party scripts.
+Catalogs, manifests, reports, and screenshots can include paths that disclose personal or project names. Review and redact them before sharing. Use disposable media when reporting bugs; do not upload private recordings to demonstrate an issue. See the [support guide](../SUPPORT.md) and [security policy](../SECURITY.md).
 
-An About/help link may open a public project page only after the user explicitly activates it. The app itself should not prefetch update information.
+This static website loads its own assets and uses no project analytics, remote fonts, CDNs, or third-party scripts. GitHub links take you to GitHub.
 
-## Sensitive paths
-
-File paths can reveal names, clients, projects, or research subjects. The canonical manifest favors relative paths. Reports intended for support/sharing should offer redaction of absolute roots and local user names.
-
-Users should inspect reports before sharing them.
-
-## Logs
-
-Logs are for local diagnostics and are not archival truth. They should:
-
-- Be bounded/rotated.
-- Avoid dumping environment variables.
-- Avoid unbounded external-tool output.
-- Support a redacted support bundle.
-- Be removable through documented local cleanup without affecting archive evidence.
-
-## Future changes
-
-Telemetry, crash upload, cloud backup, auto-update, or remote storage would change the privacy model and require explicit opt-in design, a threat review, clear documentation, and an ADR. They are not implied by this plan.
+Adding telemetry, crash upload, cloud backup, or automatic updates would require a separate privacy review and clear documentation.

@@ -7,7 +7,7 @@ This checklist is evidence-based. Do not mark an item complete with â€œimple
 - [ ] Provisional name has completed public naming/trademark/package review.
 - [ ] Public claims match actual tested support and do not say â€œsmallest possible,â€ â€œfuture-proof,â€ guaranteed savings, or every WAV; observed 30-50% archive-size claims are backed by real runs.
 - [ ] Version/status displayed accurately in app and website.
-- [ ] Version 1 may include an explicit source-delete option only after full verification and with clear confirmation/audit.
+- [ ] Package cleanup and library replacement keep sources by default and independently meet their [verification and consent gates](../ARCHIVE_SAFETY_SPEC.md).
 - [ ] Version 1 contains no lossy/hybrid/free-form codec settings.
 - [ ] Local-only/no-telemetry behavior verified.
 

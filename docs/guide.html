@@ -40,12 +40,13 @@
       <article class="guide-copy">
         <section id="get-started">
           <h2>Install or build</h2>
-          <p>WavCrusher targets Windows 10 and 11 x64. Start at <a href="https://github.com/asparks1987/WavCrusher/releases">GitHub Releases</a> for official free downloads. A self-contained MSI bundles the .NET runtime and the WavPack tools, so a separate codec or runtime installation is not needed for that MSI.</p>
-          <aside class="guide-note"><strong>Which version?</strong> The v1.0.21a alpha predates the player. This guide describes the current source build. Use an installer whose notes list player support, or build from the repository.</aside>
+          <p>WavCrusher targets Windows 10 and 11 x64. Check <a href="https://github.com/asparks1987/WavCrusher/releases">GitHub Releases</a> for published free installers. A self-contained MSI includes the .NET runtime and WavPack tools. If no installer is listed, build from source using the steps below.</p>
+          <aside class="guide-note"><strong>Which version?</strong> This guide covers the current source. Check a release's notes to see which features its installer includes.</aside>
           <p>From a local checkout of the <a href="https://github.com/asparks1987/WavCrusher">GitHub repository</a> with the .NET 10 SDK installed:</p>
           <pre><code>dotnet build WavCrusher.sln
 dotnet run --project src/WavCrusher.WinForms --no-build</code></pre>
-          <p>To package an installer from source, run <code>.\buildwavcrusher.ps1</code> from the repository root and enter a version when prompted. The script writes the published app and MSI under <code>artifacts</code>.</p>
+          <p>To build an installer, run <code>.\build_installer.ps1</code> from the repository root and enter a version when prompted. The MSI includes the MIT agreement and lets you change the install folder. Its default is <code>C:\Program Files\WavCrusher</code>.</p>
+          <p>Use <strong>WavCrusher Setup</strong> from Start to reinstall, repair, or remove the app. <strong>Uninstall WavCrusher</strong> and Windows <strong>Installed apps</strong> also remove it. Your data is kept by default; the setup wizard's <strong>Remove</strong> page optionally clears app data for the current Windows account while preserving all audio and the auto-add folder.</p>
         </section>
 
         <section id="listen">
@@ -60,16 +61,17 @@ dotnet run --project src/WavCrusher.WinForms --no-build</code></pre>
           <p><strong>Playback scope:</strong> mono and stereo PCM WAV and pure-lossless WavPack, up to 32-bit integer or 32-bit IEEE float at 48 kHz. Hybrid WavPack, DSD, multichannel, and higher rates are outside the tested player scope. The compression workflow is separate. The displayed Windows shared mix can differ from the source format; it is not a bit-perfect hardware-output claim.</p>
           <p>The local catalog, playlists, and standalone verification evidence are saved under <code>%LOCALAPPDATA%\WavCrusher\library-v1.json</code>. Keep a backup of that file if you want to retain that evidence and your playlists.</p>
           <p>Use <strong>Open auto-add folder</strong> to find <code>%LOCALAPPDATA%\WavCrusher\AutomaticallyAddToWavCrusher</code>. WAVs dropped there or in its subfolders are indexed automatically without being copied or moved.</p>
+          <p>Click a column header to sort and click it again to reverse the order. <strong>Availability</strong> marks missing files without removing them; a track becomes available again when its file returns. Ctrl- or Shift-select tracks and right-click, or use Shift+F10, for playback, queue, conversion, restore, and library removal actions.</p>
         </section>
 
         <section id="compress">
           <h2>Compress selected tracks</h2>
           <ol>
             <li>In <strong>Library</strong>, select one or more WAVs.</li>
-            <li>Click <strong>Compress to library...</strong> and choose the output folder. The same folder, a parent folder, or another folder on the same drive is allowed. Output folder links and junctions are not allowed.</li>
+            <li>Choose <strong>Compress a copy...</strong> and pick an output folder, or choose <strong>Compress &amp; replace WAV...</strong> to write beside each source. A destination can be on the same drive, but cannot be reached through a directory link or junction.</li>
             <li>Wait for verification. For a verified conversion, the library adds the new, directly playable <code>.wv</code> and records the measured original and compressed sizes and the verification hashes.</li>
           </ol>
-          <p><strong>Compress a copy</strong> keeps the WAV. <strong>Compress &amp; replace WAV</strong> asks for confirmation, writes beside the WAV, and permanently removes the original only after byte-for-byte verification and a final hash check. Neither action makes a backup package. Keep a separate backup before replacing originals.</p>
+          <p><strong>Compress a copy</strong> keeps the WAV. <strong>Compress &amp; replace WAV</strong> asks for confirmation, saves the verification evidence, and permanently removes the original only after byte-for-byte verification and rechecking the source and published archive. A conflict or failed check keeps the WAV. Neither action makes a backup package. Keep a separate backup before replacing originals.</p>
         </section>
 
         <section id="restore">
@@ -91,6 +93,7 @@ Get-FileHash "D:\Recovered\Track.wav" -Algorithm SHA256</code></pre>
             <li>Click <strong>Scan</strong>, check the file list, then choose <strong>Create package</strong>. Review the per-item and overall progress.</li>
             <li>Review item statuses and the result before relying on the package. Keep the <code>.tar.gz</code> intact; it carries the standard <code>.wv</code> files and the manifest used to verify and restore them.</li>
           </ol>
+          <p>Use the <strong>Clear</strong> button beside a path to reset just that field. The package view shows original locations, source and compressed sizes, ratios, and item status.</p>
           <h3>Restore a package</h3>
           <ol>
             <li>In <strong>Archive &amp; Restore</strong>, open the <code>.tar.gz</code> using the package field. Review the original file locations, sizes, and statuses shown in the list.</li>

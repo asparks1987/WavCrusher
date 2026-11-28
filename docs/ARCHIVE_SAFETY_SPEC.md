@@ -17,7 +17,7 @@ WavPack audio MD5 is useful evidence, but it does not replace complete-file SHA-
 
 ## Source handling
 
-Source WAV files are archival inputs. WavCrusher must prove the `.wv` archive and final `.tar.gz` package before reporting success. Users should make multiple verified archive copies and perform recovery drills before making retention decisions. Source cleanup is available only when explicitly enabled and may delete source files only after verification succeeds.
+Source WAV files are archival inputs and are kept by default. Folder backups must prove each `.wv` and the final `.tar.gz` before reporting success. Their opt-in cleanup also requires rechecking the source hash. Standalone replacement follows the separate library rules below. Keep independent verified backups and perform recovery drills before either permanent removal action.
 
 ## Path safety
 

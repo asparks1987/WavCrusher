@@ -38,7 +38,7 @@ Manifests are untrusted even when produced by WavCrusher because they may be edi
 ### Source deletion or modification
 
 **Threat:** Bug, unsafe flag, or convenience path changes originals unexpectedly.  
-**Mitigations:** Source is preserved by default. Cleanup is explicit, opt-in, and gated behind completed per-item and package verification, bounded user-visible UI, and an auditable deletion record.
+**Mitigations:** Source is preserved by default. Package cleanup is opt-in and requires completed per-item and package verification and a source hash recheck. Library replacement requires separate confirmation, persisted round-trip evidence, and final source and published archive checks. Uninstall's optional catalog cleanup is restricted to known app data for the current Windows account and never searches the auto-add folder for audio.
 
 ### Root recursion/overlap
 

@@ -2,28 +2,30 @@
 
 ## 1. Prerequisites
 
-Planned development environment:
+Development environment:
 
 - Supported Windows 10/11 x64 workstation.
 - Current supported .NET 10 SDK patch pinned in `global.json`.
 - Visual Studio with .NET desktop development workload, or equivalent `dotnet` CLI tooling.
 - Git with long-path support configured where appropriate.
-- Official pinned WavPack Windows x64 release acquired according to `RELEASE_AND_PACKAGING.md`.
+- Pinned Windows x64 WavPack binaries are tracked under `third_party/wavpack/win-x64`; see [release and packaging](RELEASE_AND_PACKAGING.md) before updating them.
 
 Do not commit unverified third-party executables. Dependency metadata must contain real hashes generated from the approved upstream artifact.
 
 ## 2. First setup
 
-Once implementation exists:
+From a clean checkout:
 
 ```powershell
-git clone <repository>
+git clone https://github.com/asparks1987/WavCrusher.git
 cd WavCrusher
 dotnet --info
 dotnet restore --locked-mode
 dotnet build WavCrusher.sln -c Debug --no-restore
 dotnet test WavCrusher.sln -c Debug --no-build
 ```
+
+Use `dotnet run --project src/WavCrusher.WinForms` to start the app. Run `.\build_installer.ps1` to make a self-contained MSI. GitHub Actions uses that same entry point for version tags and creates a draft release rather than publishing automatically.
 
 A bootstrap script may place approved WavPack binaries under `third_party/wavpack/win-x64`, but it must:
 

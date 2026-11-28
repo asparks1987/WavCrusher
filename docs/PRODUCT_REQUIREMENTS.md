@@ -1,8 +1,8 @@
 ﻿# Product Requirements Document
 
 **Product:** WavCrusher  
-**Document status:** Archive alpha baseline with current player scope  
-**Release note:** v1.0.21a predates the player  
+**Document status:** Current source scope with archival design requirements  
+**Release notes:** See [current and historical alpha notes](RELEASE_NOTES.md)  
 **Primary platform:** Windows 10/11 x64  
 **UI technology:** Windows Forms on .NET 10 LTS
 
@@ -10,11 +10,13 @@
 
 This is a requirements document, not a list of shipped features. See the [user guide](USER_GUIDE.md) and [player guide](PLAYER.md) for current behavior.
 
-WavCrusher is an open-source desktop application for reducing the storage footprint of WAV collections without surrendering any source information. It recursively scans a user-selected folder, writes one standard WavPack `.wv` file per WAV into a verified package, independently proves whole-file restoration, and records durable audit evidence. Current v1.0.21a alpha runs on suitable WAV collections are consistently producing archives around 30-50% of original source size.
+WavCrusher is an open-source desktop application for reducing WAV storage without surrendering source information. It scans a selected folder, packs standard WavPack `.wv` files into a verified package, proves whole-file restoration, and records durable evidence. Historical runs on suitable collections produced archives around 30-50% of original size; results are not guaranteed.
 
 The current source includes a local library, direct WAV and WavPack playback, a Now Playing spectrogram and queue, and standalone verified compression and restore. Its player scope is mono and stereo PCM through 32-bit integer or IEEE float at 48 kHz. WavCrusher's official distribution is free under the MIT License, with attribution to original developer Aryn Mikel Sparks and project contributors.
 
 The player can index WAVs in a per-user auto-add folder without moving them. Standalone compression offers a copy-only workflow and a separately confirmed in-place WAV replacement. Replacement requires recorded byte-for-byte verification and a final recheck of both files; it does not substitute for package validation or a separate backup.
+
+The library supports missing-file status, header sorting, and multi-track context actions. The MSI supports a custom install path, standard Windows uninstall, maintenance, and optional catalog-only cleanup. New versions are assigned when preparing a release, not per commit.
 
 The product is aimed at recording studios, musicians, researchers, oral-history projects, sound designers, archivists, and individuals who have large WAV collections but do not want proprietary archive lock-in or lossy conversion.
 

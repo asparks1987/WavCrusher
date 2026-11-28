@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="WavCrusher is a free, open-source Windows player and lossless WAV compressor. Play WavPack directly, verify every conversion, and restore the original WAV byte for byte.">
+  <meta name="description" content="Make room for more music. WavCrusher plays WAV and WavPack, compresses WAVs losslessly, and verifies byte-for-byte recovery. Free and open source for Windows.">
   <meta name="theme-color" content="#121816">
-  <title>WavCrusher | Free lossless audio player and WAV compressor</title>
+  <title>WavCrusher | Make room for more lossless music</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preload" href="assets/wavcrusher-archive-workstation.png" as="image">
@@ -23,22 +23,22 @@
     </nav>
   </header>
   <main id="main">
-    <section id="top" class="hero">
+    <section id="top" class="hero" aria-labelledby="hero-heading">
       <img class="hero-image" src="assets/wavcrusher-archive-workstation.png" alt="">
       <div class="hero-overlay"></div>
       <div class="hero-content">
-        <p class="eyebrow">Free and open source / Windows 10 and 11 x64</p>
-        <h1>Smaller files. Every byte intact.</h1>
-        <p class="lede">Play your lossless music directly from WavPack. Shrink bulky WAV collections, verify every conversion, and recover the complete original when you need it.</p>
+        <p class="eyebrow">The lossless music player &amp; WAV compressor</p>
+        <h1 id="hero-heading">Keep the music.<br><span>Lose the bulk.</span></h1>
+        <p class="lede">Turn bulky WAVs into smaller files you can play right away. WavCrusher verifies that the original WAV can come back byte for byte, so saving space doesn't have to mean giving anything up.</p>
         <div class="actions">
-          <a class="button primary" href="https://github.com/asparks1987/WavCrusher/releases">GitHub releases</a>
-          <a class="button secondary" href="guide.html">Read the user guide</a>
+          <a class="button primary" href="guide.html#get-started">Get WavCrusher</a>
+          <a class="button secondary" href="#features">Explore features</a>
         </div>
-        <p class="release-note"><strong>Version note:</strong> This site describes the current source build. The v1.0.21a alpha installer predates the player. Check the release notes before downloading, or <a href="guide.html#get-started">build the current player from source</a>.</p>
+        <p class="hero-meta">Free &amp; MIT-licensed <span aria-hidden="true">&middot;</span> Windows 10/11 x64 <span aria-hidden="true">&middot;</span> No account or uploads</p>
         <dl class="promise-grid" aria-label="Core capabilities">
-          <div><dt>Direct playback</dt><dd>WAV and lossless WavPack</dd></div>
-          <div><dt>Source playback format</dt><dd>Up to 32-bit / 48 kHz</dd></div>
-          <div><dt>Verified means</dt><dd>Byte-for-byte WAV recovery</dd></div>
+          <div><dt>Listen</dt><dd>Play WAV &amp; WavPack</dd></div>
+          <div><dt>Save space</dt><dd>Compress without loss</dd></div>
+          <div><dt>Recover</dt><dd>Get the exact WAV back</dd></div>
         </dl>
       </div>
     </section>
@@ -47,7 +47,8 @@
       <div>
         <p class="eyebrow dark">An archive you can listen to</p>
         <h2 id="listen-heading">Keep the compressed track in rotation.</h2>
-        <p>Open a folder of WAVs or WavPack files, find a track, and press play. The retro deck puts a live spectrogram and queue on one screen. Save playlists, reorder tracks, shuffle, and repeat.</p>
+        <p>Drop a folder into the searchable library, or let the auto-add folder pick up new WAVs. Sort by title or availability and right-click one or more tracks to play, queue, compress, or restore. Disconnected drives are marked missing without losing your catalog.</p>
+        <p>The retro deck puts a live spectrogram and queue on one screen. Save playlists, reorder tracks, shuffle, and repeat.</p>
         <p>WavPack streams straight into playback without writing a temporary WAV. The player shows the source format separately from the Windows shared mix.</p>
         <a class="text-link" href="guide.html#listen">See how playback works</a>
       </div>
@@ -77,8 +78,8 @@
       </div>
       <div class="feature-grid">
         <article><h3>Play locally</h3><p>Drop files or folders into a searchable library. Play mono or stereo WAV and pure-lossless WavPack, including 32-bit integer and 32-bit float sources at 48 kHz.</p></article>
-        <article><h3>Compress and restore tracks</h3><p>Keep a verified <code>.wv</code> copy or reclaim space by replacing a WAV after verification and explicit confirmation. Restore an original WAV without overwriting an existing file.</p></article>
-        <article><h3>Back up folders</h3><p>Archive a WAV collection into a verified <code>.tar.gz</code> with a manifest. See per-track sizes and original locations, then restore to a chosen folder or to the recorded locations.</p></article>
+        <article><h3>Make room for more music</h3><p>Keep a verified, playable <code>.wv</code> copy or explicitly replace the original after verification. See before and after sizes, and restore the WAV without overwriting an existing file.</p></article>
+        <article><h3>Back up entire folders</h3><p>Archive a WAV collection into a verified <code>.tar.gz</code> with a manifest. Watch progress, review the original paths, and restore to a new folder or to the recorded locations.</p></article>
       </div>
       <p class="section-aside">On suitable collections, earlier runs produced archives around <strong>30&ndash;50% of their original WAV size</strong>. Savings depend on the audio; WavCrusher shows the measured size for each conversion.</p>
     </section>

@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-No application release exists yet. When releases begin, this table must be updated with supported branches and end dates.
+WavCrusher is in alpha. Report issues against the current `main` source or identify the exact tag and installer where you saw the problem. Check [GitHub Releases](https://github.com/asparks1987/WavCrusher/releases) for published builds; draft artifacts are not public releases. No stable support window is announced.
 
 ## Sensitive issue classes
 
@@ -19,7 +19,7 @@ Please treat these as private/coordinated reports when a contact channel exists:
 
 ## Reporting
 
-Before public launch, replace this section with a monitored security contact or repository private-vulnerability-reporting procedure. Do not invent an email address.
+Use the repository's private vulnerability reporting option if enabled, or contact the maintainer listed in the application's **About** dialog. Do not post unredacted paths, private audio, or details of a possible source-removal flaw in a public issue.
 
 A useful report includes:
 

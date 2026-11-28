@@ -1,10 +1,13 @@
 # WavCrusher player guide
 
-This guide documents the current source build. The v1.0.21a installer predates the player; check the notes of the release you choose or follow the [build instructions](USER_GUIDE.md#1-start-the-player).
+This guide describes the current Windows source build. Check your [installer's release notes](https://github.com/asparks1987/WavCrusher/releases) for supported features or follow the [build instructions](USER_GUIDE.md#1-start-the-player).
 
 ## Listen to the files you keep
 
 1. Open **Library** and select **Add files** or **Add folder**, or drop audio files onto the list. The library references existing files without copying them.
+2. Find a track by title, artist, album, or filename. WavPack APEv2 text tags are read when present; files without tags use their filenames.
+3. Double-click a track to play it and queue the visible library, or select specific tracks and click **Queue selected**.
+4. Open **Now Playing** to see the silver transport deck, current track, and live audio spectrogram. Reorder the queue, turn on shuffle or repeat, and save or load a named playlist. The playback bar stays visible while you switch tabs.
 
 To auto-add tracks, use **Open auto-add folder** and place WAVs in `%LOCALAPPDATA%\WavCrusher\AutomaticallyAddToWavCrusher` or its subfolders. The app scans on startup and every few seconds while idle, and retries files it cannot yet open. Removing a track from the library keeps the file and stops it from being re-added automatically; **Add files** overrides that choice.
 
@@ -13,9 +16,6 @@ The **Availability** column updates for all library tracks, not just auto-added 
 Click a Library column header to sort by it. Click the same header again to reverse the order. **Title** starts in alphabetical order, and **Availability** puts missing files first when you switch to it. The library keeps your sort while updating track availability.
 
 Use Ctrl or Shift to select multiple tracks, then right-click a selected row (or press Shift+F10). The menu offers playback, queueing, verified compression, restore, and catalog-only removal. Actions apply to eligible tracks in the selection. Replacing a WAV still requires separate confirmation.
-2. Find a track by title, artist, album, or filename. WavPack APEv2 text tags are read when present; files without tags use their filenames.
-3. Double-click a track to play it and queue the visible library, or select specific tracks and click **Queue selected**.
-4. Open **Now Playing** to see the silver transport deck, current track, and live audio spectrogram. Reorder the queue, turn on shuffle or repeat, and save or load a named playlist. The playback bar stays visible while you switch tabs.
 
 ### Transport and playlists
 
@@ -26,8 +26,6 @@ Use Ctrl or Shift to select multiple tracks, then right-click a selected row (or
 
 The player targets mono/stereo PCM in WAV and pure-lossless WavPack, through 32-bit integer or IEEE float at 48 kHz. Hybrid WavPack, DSD, multichannel, and higher sample rates are outside this playback scope. Existing archive capabilities are not limited by the player. WavPack streams in bounded blocks through the bundled decoder, without a temporary WAV on disk. The displayed Windows shared-mix format is not a bit-perfect hardware-output claim.
 
-The main player always applies a subtle playback voicing: a gentle high-frequency lift based on the [Audio EQ Cookbook](https://www.w3.org/TR/audio-eq-cookbook/), a small stereo-width lift mostly above the bass, and shared gain to leave room for peaks. Mono receives the tonal lift without widening. The player does not expose a switch for this effect. It only changes samples sent to the speakers; source files, compression, verification, restores, and the separate experimental float preview are unchanged.
-
 ## Compress and restore
 
 - **Compress a copy** saves a verified `.wv` in a folder you choose and keeps the WAV. It uses the same byte-for-byte round-trip check as package creation. The library remembers the original size, compressed size, and verification hashes.
@@ -36,6 +34,8 @@ The main player always applies a subtle playback voicing: a gentle high-frequenc
 - **Archive & Restore** retains the existing backup package, package verification, source cleanup, and recovery workflows. Playback is not proof of archival integrity. Removing a track from the library removes its catalog entry, not the media file.
 
 The catalog and playlists are stored locally in `%LOCALAPPDATA%\WavCrusher\library-v1.json`. Keep it if you want to preserve standalone verification evidence. No account is required.
+
+An [opt-in float codec preview](implementation/FLOAT_INTEGER_HEAD_EXPERIMENTS.md#winforms-opt-in-preview) can encode supported stereo 32-bit float WAVs and play its experimental `.wfblab` files. It is separate from the standard WavPack library and does not replace original WAVs.
 
 ## Before releasing a player build
 

@@ -10,6 +10,8 @@ The Windows Forms app should follow Microsoftâ€™s accessibility guidance an
 
 ### Keyboard
 
+The current Library supports Ctrl/Shift multi-selection and Shift+F10 for the track context menu. **Availability** and package results use text, not color alone. The website offers skip links, visible link labels, and reduced-motion support. Continue to verify these behaviors with the checks below.
+
 - Every interactive control reachable in a logical tab order.
 - Clear keyboard accelerators for common commands.
 - Enter/Space activate controls according to Windows conventions.

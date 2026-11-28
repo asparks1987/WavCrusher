@@ -6,7 +6,7 @@ Yes. Official releases are distributed free through [GitHub Releases](https://gi
 
 ## Which release has the player?
 
-The v1.0.21a alpha predates the player. This documentation describes the current source build. Check the notes of the release you choose or build the current source using the [user guide](USER_GUIDE.md).
+This documentation describes the current source build. Check the notes for the installer you choose, or follow the [user guide](USER_GUIDE.md) to build from source when an installer is not yet public.
 
 ## Can I play a compressed file without restoring it?
 
@@ -37,6 +37,14 @@ Earlier runs on suitable WAV collections produced archives around **30-50% of th
 The library catalog, saved playlists, and standalone verification evidence are stored in `%LOCALAPPDATA%\WavCrusher\library-v1.json`. The catalog points to local media paths; back up the media separately and keep that JSON if you need the metadata.
 
 The library scans `%LOCALAPPDATA%\WavCrusher\AutomaticallyAddToWavCrusher` at startup and every few seconds while idle. **Open auto-add folder** takes you there. WAVs are indexed in place, including in subfolders. If you remove an auto-added track, use **Add files** to add it back.
+
+## What happens if I move a file or disconnect a drive?
+
+The catalog entry stays and its **Availability** changes to **Missing**. It becomes available if the file returns to the same path. Re-import a file moved elsewhere. Use the right-click menu to remove stale entries without touching audio, and click a column header to sort.
+
+## Can I uninstall without losing my music?
+
+Yes. Open **Installed apps** in Windows or **Uninstall WavCrusher** in Start. For repair, reinstall, or removal with optional catalog cleanup, open **WavCrusher Setup**. Cleanup only affects the current account's app data, not its audio, archives, or auto-add folder.
 
 ## Can I recover without the app?
 

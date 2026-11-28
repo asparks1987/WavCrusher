@@ -1,6 +1,6 @@
 # WavCrusher User Guide
 
-This guide describes the current source build for Windows 10/11 x64. The v1.0.21a alpha predates the player. Go to [GitHub Releases](https://github.com/asparks1987/WavCrusher/releases) for free official downloads and check the release notes for the features in that installer. The [browser guide](guide.html) covers the same everyday workflows.
+This guide describes the current source build for Windows 10/11 x64. Check [GitHub Releases](https://github.com/asparks1987/WavCrusher/releases) for public installers and their release notes. If an installer is not listed, use the source build below. The [browser guide](guide.html) covers the same everyday workflows.
 
 ## 1. Start the player
 
@@ -11,11 +11,17 @@ dotnet build WavCrusher.sln
 dotnet run --project src/WavCrusher.WinForms --no-build
 ```
 
+To build the MSI, run `.\build_installer.ps1` and enter a version when prompted. The self-contained installer includes the pinned WavPack tools, displays the MIT agreement, and lets you choose the installation directory. The default is `C:\Program Files\WavCrusher`.
+
+Use **WavCrusher Setup** from Start to reinstall, repair, or remove the app. You can also uninstall it from **Settings > Apps > Installed apps**. Uninstall keeps data by default. To remove the current account's catalog, playlists, and library verification evidence, choose **Remove** in WavCrusher Setup, select **Remove WavCrusher user data (keep all audio)**, and click **Finish** after uninstall completes. Audio, archives, and the auto-add folder remain untouched.
+
 Use **Open tracks...** in **Now Playing**, or select **Library** to add files or a folder. Dragging files or folders onto the library list works too. Library entries point to the media at its existing location. Adding or removing an entry doesn't copy or delete the media.
 
 Choose **Open auto-add folder** to open `%LOCALAPPDATA%\WavCrusher\AutomaticallyAddToWavCrusher`. WAVs in this folder and its subfolders appear automatically at startup or within a few seconds after adding them. They stay where you put them. If you remove one from the library, you can use **Add files** to add it again.
 
 Double-click a library track to play it, or select tracks and choose **Queue selected**. In **Now Playing**, use the live spectrogram, seek slider, volume and mute, and playlist controls. The [player guide](PLAYER.md) explains search, playlists, supported formats, and the local catalog.
+
+Click a library header to sort and click it again to reverse the order. **Availability** marks a track missing without deleting it, and updates if the file comes back. Right-click a selection (or press Shift+F10) to play, queue, compress, restore, or remove selected items from the catalog.
 
 ## 2. Compress or restore one or more selected tracks
 
@@ -42,7 +48,7 @@ The WavPack input is kept. To make a recovery copy without the app, see section 
 1. Set **Source folder** and choose whether to **Include subfolders**. Set **Output folder** to a separate tree. Neither folder may contain the other; both may be on the same drive.
 2. Click **Scan** to list WAVs. Close other apps that are recording to or editing those files before starting.
 3. Click **Create package**. WavCrusher verifies each candidate `.wv` by restoring it to scratch space and matching the complete WAV length and SHA-256. The application then builds the `.tar.gz` and verifies the package by extracting it and comparing the payload.
-4. Review the result. Keep the complete `.tar.gz` and its manifest together on independent storage. Do not treat skipped, failed, conflicting, or canceled items as verified.
+4. Review overall and per-item progress and the final result. Keep the complete `.tar.gz` with its embedded manifest on independent storage. Do not treat skipped, failed, conflicting, or canceled items as verified.
 
 Use enough free space for the compressed output, temporary restored WAV copies, package creation, and package verification. Smaller batches are safer when available space is limited. Earlier suitable collections retained roughly 30-50% of their original bytes as archives, but your results depend on the audio. The measured sizes are more useful than an estimate.
 
@@ -52,7 +58,7 @@ Use enough free space for the compressed output, temporary restored WAV copies, 
 
 ## 4. Restore from a package
 
-1. Open **Archive & Restore**, then open the `.tar.gz` from the package field. The application loads its manifest and shows the original locations and item details.
+1. Open **Archive & Restore**, then open the `.tar.gz` from the package field. The app loads the embedded manifest and shows original locations, before-and-after sizes, ratios, and status. Use the **Clear** button beside a path to reset just that field.
 2. Select **Restore to folder** or **Original locations**. A new restore folder is the safest choice for a test. Use original locations only if you intend to write to the recorded paths.
 3. Click **Restore**. The application validates the paths and compares the recovered WAV with the length and SHA-256 in the manifest before publishing it.
 4. Review restored and failed items. Existing WAVs are reported as conflicts and left alone.

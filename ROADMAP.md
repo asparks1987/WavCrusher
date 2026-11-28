@@ -1,6 +1,24 @@
 ﻿# Roadmap
 
-Dates are intentionally omitted until maintainers and implementation capacity exist. Safety gates determine release readiness.
+Safety gates determine release readiness. This roadmap distinguishes the working source tree from the work still needed for a stable release.
+
+## Current source
+
+- Windows WAV/WavPack player and local library with queue, playlists, auto-add, sorting, and missing-file detection.
+- Verified standalone compression and restore, with separately confirmed in-place WAV replacement.
+- Verified `.tar.gz` backup packages with parallel archival, manifests, and optional verified source cleanup.
+- Self-contained Windows x64 MSI, maintenance and uninstall, and tag-driven GitHub draft releases.
+- Experimental indexed 32-bit float codec preview, separate from the production WavPack path.
+
+## Next release gates
+
+- Exercise clean installation, upgrade, repair, and uninstall with and without catalog cleanup on disposable Windows environments.
+- Run the playback, archive recovery, and source-safety checks in the [testing strategy](docs/TESTING_STRATEGY.md).
+- Confirm published downloads, dependency evidence, and release notes before promoting an alpha to a stable build.
+
+## Original milestone plan
+
+The milestones below are historical planning references, not a list of current features.
 
 ## Milestone 0 â€” Research and proof
 
