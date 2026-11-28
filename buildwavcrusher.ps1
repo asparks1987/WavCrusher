@@ -451,6 +451,7 @@ function New-MsiPackage(
     <MediaTemplate EmbedCab="yes" />
     <Icon Id="WavCrusherIcon" SourceFile="$(ConvertTo-WixXml $IconPath)" />
     <Property Id="ARPPRODUCTICON" Value="WavCrusherIcon" />
+    <Property Id="ARPCOMMENTS" Value="Lossless WAV compression, playback, and verified archives." />
     <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="Setup has finished installing WavCrusher. You can launch the app and open the README after closing this installer." />
     <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch WavCrusher and open README" />
     <Property Id="WixShellExecTarget" Value="[#${readmeFileId}]" />
@@ -464,12 +465,23 @@ $($directoryXml.ToString().TrimEnd())
       </Directory>
     </StandardDirectory>
     <StandardDirectory Id="DesktopFolder" />
+    <StandardDirectory Id="System64Folder" />
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="WavCrusherProgramsFolder" Name="WavCrusher" />
+    </StandardDirectory>
 
 $($componentXml.ToString().TrimEnd())
     <DirectoryRef Id="INSTALLFOLDER">
       <Component Id="cmp_DesktopShortcut" Bitness="always64" Guid="*">
         <Shortcut Id="DesktopShortcut" Directory="DesktopFolder" Name="$productName" Description="Verified lossless WAV archiving" Target="[INSTALLFOLDER]$mainExeName" WorkingDirectory="INSTALLFOLDER" Icon="WavCrusherIcon" />
         <RegistryValue Root="HKLM" Key="Software\$productName" Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+      <Component Id="cmp_StartMenuShortcuts" Bitness="always64" Guid="*">
+        <Shortcut Id="StartMenuApplication" Directory="WavCrusherProgramsFolder" Name="WavCrusher" Target="[INSTALLFOLDER]$mainExeName" WorkingDirectory="INSTALLFOLDER" Icon="WavCrusherIcon" />
+        <Shortcut Id="StartMenuSetup" Directory="WavCrusherProgramsFolder" Name="WavCrusher Setup" Target="[System64Folder]msiexec.exe" Arguments="/i [ProductCode]" Icon="WavCrusherIcon" />
+        <Shortcut Id="StartMenuUninstall" Directory="WavCrusherProgramsFolder" Name="Uninstall WavCrusher" Target="[System64Folder]msiexec.exe" Arguments="/x [ProductCode]" Icon="WavCrusherIcon" />
+        <RemoveFolder Id="RemoveWavCrusherProgramsFolder" Directory="WavCrusherProgramsFolder" On="uninstall" />
+        <RegistryValue Root="HKLM" Key="Software\$productName" Name="StartMenuShortcuts" Type="integer" Value="1" KeyPath="yes" />
       </Component>
     </DirectoryRef>
 
@@ -479,11 +491,55 @@ $($componentXml.ToString().TrimEnd())
     <Feature Id="MainFeature" Title="$productName" Level="1">
 $($componentRefs.ToString().TrimEnd())
       <ComponentRef Id="cmp_DesktopShortcut" />
+      <ComponentRef Id="cmp_StartMenuShortcuts" />
     </Feature>
 
     <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
     <UIRef Id="WixUI_ErrorProgressText" />
     <UI>
+      <Dialog Id="WavCrusherMaintenanceDlg" Width="370" Height="270" Title="[ProductName] Setup">
+        <Control Id="Heading" Type="Text" X="20" Y="15" Width="330" Height="18" Text="{\WixUI_Font_Title}Maintain [ProductName]" />
+        <Control Id="ReinstallButton" Type="PushButton" X="20" Y="52" Width="80" Height="17" Text="Reinstall...">
+          <Publish Event="NewDialog" Value="WavCrusherReinstallDlg" />
+        </Control>
+        <Control Id="ReinstallText" Type="Text" X="112" Y="52" Width="235" Height="30" Text="Replace all installed application files with copies from the original installer." />
+        <Control Id="RepairButton" Type="PushButton" X="20" Y="101" Width="80" Height="17" Default="yes" Text="Repair...">
+          <Publish Property="WixUI_InstallMode" Value="Repair" Order="1" />
+          <Publish Event="NewDialog" Value="VerifyReadyDlg" Order="2" />
+        </Control>
+        <Control Id="RepairText" Type="Text" X="112" Y="101" Width="235" Height="30" Text="Fix missing or damaged installed files and restore shortcuts." />
+        <Control Id="RemoveButton" Type="PushButton" X="20" Y="150" Width="80" Height="17" Text="Remove...">
+          <Publish Property="WixUI_InstallMode" Value="Remove" Order="1" />
+          <Publish Event="NewDialog" Value="VerifyReadyDlg" Order="2" />
+        </Control>
+        <Control Id="RemoveText" Type="Text" X="112" Y="150" Width="235" Height="30" Text="Uninstall [ProductName]. Your music and library stay on this computer." />
+        <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="Back">
+          <Publish Event="NewDialog" Value="MaintenanceWelcomeDlg" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="Cancel">
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
+        </Control>
+      </Dialog>
+
+      <Dialog Id="WavCrusherReinstallDlg" Width="370" Height="270" Title="[ProductName] Setup">
+        <Control Id="Heading" Type="Text" X="20" Y="15" Width="330" Height="18" Text="{\WixUI_Font_Title}Reinstall [ProductName]" />
+        <Control Id="Description" Type="Text" X="20" Y="54" Width="330" Height="50" Text="Reinstall all application files in the current install folder. Setup may ask for the original MSI. Your music and library will not be changed." />
+        <Control Id="Back" Type="PushButton" X="145" Y="243" Width="56" Height="17" Text="Back">
+          <Publish Event="NewDialog" Value="WavCrusherMaintenanceDlg" />
+        </Control>
+        <Control Id="Reinstall" Type="PushButton" X="212" Y="243" Width="80" Height="17" Default="yes" ElevationShield="yes" Text="Reinstall">
+          <Publish Event="ReinstallMode" Value="amus" Order="1" Condition="OutOfDiskSpace &lt;&gt; 1" />
+          <Publish Event="Reinstall" Value="All" Order="2" Condition="OutOfDiskSpace &lt;&gt; 1" />
+          <Publish Event="EndDialog" Value="Return" Order="3" Condition="OutOfDiskSpace &lt;&gt; 1" />
+          <Publish Event="SpawnDialog" Value="OutOfDiskDlg" Order="4" Condition="OutOfDiskSpace = 1" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="Cancel">
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
+        </Control>
+      </Dialog>
+
+      <Publish Dialog="MaintenanceWelcomeDlg" Control="Next" Event="NewDialog" Value="WavCrusherMaintenanceDlg" Order="10" Condition="Installed AND NOT PATCH" />
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="WavCrusherMaintenanceDlg" Order="10" Condition="Installed AND NOT PATCH" />
       <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchApplication" Order="1" Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
       <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="OpenReadme" Order="2" Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
     </UI>
