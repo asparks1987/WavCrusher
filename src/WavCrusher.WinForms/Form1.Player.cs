@@ -44,7 +44,11 @@ public partial class Form1
     private bool draggingSeek;
     private bool libraryWritable = true;
     private bool refreshingLibrary;
+    private LibraryColumn librarySortColumn = LibraryColumn.Title;
+    private bool librarySortDescending;
     private int queueIndex = -1;
+
+    private enum LibraryColumn { Title, Artist, Album, Type, Availability, Location }
 
     private void InitializePlayer(Control archiveLayout)
     {
@@ -83,12 +87,13 @@ public partial class Form1
         restoreTracks = MakeButton("Restore original WAV...", async () => await RunLibraryJobAsync(restore: true));
         cancelLibraryJob = MakeButton("Cancel job", () => _operationCancellation?.Cancel());
         libraryActions.Controls.AddRange([replaceTracks, convertTracks, restoreTracks, cancelLibraryJob]);
-        libraryTracks.Columns.Add("Title", 230);
+        libraryTracks.Columns.Add("Title \u25B2", 230);
         libraryTracks.Columns.Add("Artist", 120);
         libraryTracks.Columns.Add("Album", 120);
         libraryTracks.Columns.Add("Type", 60);
         libraryTracks.Columns.Add("Availability", 100);
         libraryTracks.Columns.Add("Location", 430);
+        libraryTracks.ColumnClick += (_, e) => SortLibraryByColumn(e.Column);
         libraryLayout.Controls.Add(libraryTracks, 0, 1);
         libraryLayout.Controls.Add(trackDetails, 0, 2);
         libraryLayout.Controls.Add(libraryStatus, 0, 3);
@@ -271,19 +276,58 @@ public partial class Form1
         catch (Exception ex) when (IsPlayerError(ex)) { libraryStatus.Text = $"Could not save library: {ex.Message}"; }
     }
 
-    private void RefreshLibrary()
+    private void SortLibraryByColumn(int column)
+    {
+        libraryTracks.Columns[(int)librarySortColumn].Text = librarySortColumn.ToString();
+        var next = (LibraryColumn)column;
+        librarySortDescending = next == librarySortColumn && !librarySortDescending;
+        librarySortColumn = next;
+        var indicator = librarySortDescending ? "\u25BC" : "\u25B2";
+        libraryTracks.Columns[column].Text = $"{next} {indicator}";
+        RefreshLibrary(preserveScroll: false);
+    }
+
+    private IOrderedEnumerable<LibraryTrack> OrderLibraryTracks(IEnumerable<LibraryTrack> tracks)
+    {
+        IOrderedEnumerable<LibraryTrack> ordered;
+        if (librarySortColumn == LibraryColumn.Availability)
+        {
+            ordered = librarySortDescending
+                ? tracks.OrderByDescending(IsLibraryTrackAvailable)
+                : tracks.OrderBy(IsLibraryTrackAvailable);
+        }
+        else
+        {
+            Func<LibraryTrack, string> key = librarySortColumn switch
+            {
+                LibraryColumn.Artist => track => track.Artist,
+                LibraryColumn.Album => track => track.Album,
+                LibraryColumn.Type => track => Path.GetExtension(track.Path),
+                LibraryColumn.Location => track => track.Path,
+                _ => track => track.Title
+            };
+            var comparer = librarySortColumn == LibraryColumn.Location
+                ? StringComparer.OrdinalIgnoreCase
+                : StringComparer.CurrentCultureIgnoreCase;
+            ordered = librarySortDescending ? tracks.OrderByDescending(key, comparer) : tracks.OrderBy(key, comparer);
+        }
+        return ordered.ThenBy(track => track.Title, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(track => track.Path, StringComparer.OrdinalIgnoreCase);
+    }
+
+    private void RefreshLibrary(bool preserveScroll = true)
     {
         var filter = librarySearch.Text.Trim();
         var selected = SelectedLibraryPaths();
         var focused = (libraryTracks.FocusedItem?.Tag as LibraryTrack)?.Path;
-        var top = libraryTracks.Items.Count == 0 ? null : (libraryTracks.TopItem?.Tag as LibraryTrack)?.Path;
+        var top = preserveScroll && libraryTracks.Items.Count != 0 ? (libraryTracks.TopItem?.Tag as LibraryTrack)?.Path : null;
         ListViewItem? topRow = null;
         refreshingLibrary = true;
         libraryTracks.BeginUpdate();
         try
         {
             libraryTracks.Items.Clear();
-            foreach (var track in musicLibrary.Tracks.Where(t => Matches(t, filter)).OrderBy(t => t.Title, StringComparer.CurrentCultureIgnoreCase))
+            foreach (var track in OrderLibraryTracks(musicLibrary.Tracks.Where(t => Matches(t, filter))))
             {
                 bool available = IsLibraryTrackAvailable(track);
                 var row = new ListViewItem([track.Title, track.Artist, track.Album,
@@ -305,6 +349,8 @@ public partial class Form1
         }
         if (topRow is not null)
             libraryTracks.TopItem = topRow;
+        else if (!preserveScroll && libraryTracks.Items.Count != 0)
+            libraryTracks.TopItem = libraryTracks.Items[0];
         _ = ShowTrackDetailsAsync();
     }
 

@@ -10,6 +10,8 @@ To auto-add tracks, use **Open auto-add folder** and place WAVs in `%LOCALAPPDAT
 
 The **Availability** column updates for all library tracks, not just auto-added WAVs. A file removed outside the app or on a disconnected drive shows as **Missing**; the catalog entry stays saved and becomes **Available** when the file is back at the same path. To clear stale entries, select them and choose **Remove from library**.
 
+Click a Library column header to sort by it. Click the same header again to reverse the order. **Title** starts in alphabetical order, and **Availability** puts missing files first when you switch to it. The library keeps your sort while updating track availability.
+
 Use Ctrl or Shift to select multiple tracks, then right-click a selected row (or press Shift+F10). The menu offers playback, queueing, verified compression, restore, and catalog-only removal. Actions apply to eligible tracks in the selection. Replacing a WAV still requires separate confirmation.
 2. Find a track by title, artist, album, or filename. WavPack APEv2 text tags are read when present; files without tags use their filenames.
 3. Double-click a track to play it and queue the visible library, or select specific tracks and click **Queue selected**.
