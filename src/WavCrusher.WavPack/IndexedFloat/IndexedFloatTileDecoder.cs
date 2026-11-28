@@ -17,9 +17,9 @@ internal static class IndexedFloatTileDecoder
     private const int CoefficientsPerChannel = Coefficients / 2;
     private const int HeadLimit = 1 << 18;
     private const int PredictionLimit = 1 << 20;
-    private const uint Sign = 0x80000000u;
-    private const uint MinRestricted = 2u << 23;
-    private const uint MaxRestricted = 254u << 23;
+    internal const uint Sign = 0x80000000u;
+    internal const uint MinRestricted = 2u << 23;
+    internal const uint MaxRestricted = 254u << 23;
     private const uint SignificandUnit = 1u << 23;
     private static ReadOnlySpan<short> Interpolation => [10360, -3278, 1766, -1063, 643, -365, 175, -46];
 
@@ -28,10 +28,17 @@ internal static class IndexedFloatTileDecoder
     {
         if (anchors.Length != LaneWords || innovation.Length != LaneWords ||
             coefficients.Length != Coefficients || output.Length < PcmBytes ||
-            peak is < 1 or > 254 || mode is not (0 or 4 or 5) ||
+            peak is < 1 or > 254 || mode is not (0 or 4 or 5 or 6) ||
             packet.Length is < 1 or > PcmBytes + 1024)
         {
             throw new InvalidDataException("Invalid experimental float tile.");
+        }
+
+        if (mode == 6)
+        {
+            if (packet.Length != PcmBytes) throw new InvalidDataException("Incorrect raw float tile size.");
+            packet.CopyTo(output);
+            return;
         }
 
         Span<int> corrections = stackalloc int[LaneWords];
@@ -57,22 +64,9 @@ internal static class IndexedFloatTileDecoder
             int at = i * 2;
             for (int channel = 0; channel < 2; channel++)
             {
-                int other = 1 - channel;
                 var taps = coefficients.Slice(channel * CoefficientsPerChannel, CoefficientsPerChannel);
-                long dot = 0;
-                int k = 0;
-                for (int lag = 1; lag <= 8; lag++, k++)
-                    if (i >= lag) dot += (long)taps[k] * corrections[at - 2 * lag + channel];
-                for (int lag = 1; lag <= 4; lag++, k++)
-                    if (i >= lag) dot += (long)taps[k] * corrections[at - 2 * lag + other];
-                if (channel == 1) dot += (long)taps[k] * corrections[at];
-                k++;
-                for (int offset = -4; offset < 4; offset++)
-                    dot += (long)taps[k++] * Slope(anchors, i + offset, channel);
-                for (int offset = -2; offset < 2; offset++)
-                    dot += (long)taps[k++] * Slope(anchors, i + offset, other);
                 corrections[at + channel] =
-                    innovation[at + channel] + (int)Math.Clamp((dot + 8192) >> 14, -PredictionLimit, PredictionLimit);
+                    innovation[at + channel] + Predict(anchors, corrections, taps, i, channel);
             }
             SetPair(head[(at * 2)..], anchors[at], anchors[at + 1]);
             SetPair(head[(at * 2 + 2)..], Interpolate(anchors, i, 0) + corrections[at],
@@ -86,7 +80,25 @@ internal static class IndexedFloatTileDecoder
     private static int Slope(ReadOnlySpan<int> anchors, int i, int channel) =>
         Anchor(anchors, i + 1, channel) - Anchor(anchors, i, channel);
 
-    private static int Interpolate(ReadOnlySpan<int> anchors, int i, int channel)
+    internal static int Predict(ReadOnlySpan<int> anchors, ReadOnlySpan<int> corrections,
+        ReadOnlySpan<short> taps, int i, int channel)
+    {
+        int at = i * 2, other = 1 - channel, k = 0;
+        long dot = 0;
+        for (int lag = 1; lag <= 8; lag++, k++)
+            if (i >= lag) dot += (long)taps[k] * corrections[at - 2 * lag + channel];
+        for (int lag = 1; lag <= 4; lag++, k++)
+            if (i >= lag) dot += (long)taps[k] * corrections[at - 2 * lag + other];
+        if (channel == 1) dot += (long)taps[k] * corrections[at];
+        k++;
+        for (int offset = -4; offset < 4; offset++)
+            dot += (long)taps[k++] * Slope(anchors, i + offset, channel);
+        for (int offset = -2; offset < 2; offset++)
+            dot += (long)taps[k++] * Slope(anchors, i + offset, other);
+        return (int)Math.Clamp((dot + 8192) >> 14, -PredictionLimit, PredictionLimit);
+    }
+
+    internal static int Interpolate(ReadOnlySpan<int> anchors, int i, int channel)
     {
         long dot = 0;
         var weights = Interpolation;
@@ -174,7 +186,7 @@ internal static class IndexedFloatTileDecoder
         ranks.Complete();
     }
 
-    private static (uint First, uint Count) RankBin(int magnitude, double unit)
+    internal static (uint First, uint Count) RankBin(int magnitude, double unit)
     {
         double low = (magnitude - 0.5) * unit, high = (magnitude + 0.5) * unit;
         bool excludeTie = (magnitude & 1) != 0;
@@ -259,7 +271,7 @@ internal static class IndexedFloatTileDecoder
         }
     }
 
-    private readonly struct GainSpace
+    internal readonly struct GainSpace
     {
         private readonly uint gain, lower, perExponent;
 

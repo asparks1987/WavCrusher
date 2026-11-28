@@ -224,3 +224,11 @@ The WavPack project now contains the WFB2 preview reader and tile decoder. They 
 | My only sunshine (48 kHz) | 3.17 s | 182 ms | 192,000 | 0 |
 
 The focused harness compiled the WavPack project, then used its reader against both complete archives. Both original lengths and SHA-256 hashes, final-frame seeks, cancellation checks, and four-second boundary playback windows passed. The reader does not create an archive, add a file extension to the WinForms player, or change source retention. These are library-level results, not a GUI integration or a new compression measurement.
+
+## Encoder Tile Core in the Application Library
+
+The tracked encoder now derives the 18-bit integer heads, reversible mid/side anchors and corrections, and exact IEEE rank packets. The encoder and decoder share the interpolation and prediction arithmetic. The reader also accepts a raw 32-bit float tile when the rank packet would expand. This is an experimental addition to WFB2; earlier lab readers may not recognize raw tiles.
+
+The focused harness rebuilt the library and encoded and decoded 336 matched windows on all 14 float demos using nonzero predictor coefficients. All PCM bytes matched. The encoder chose 288 gain-shaped fixed-state and 48 plain rank packets. Signed zero, subnormals, NaN payloads, infinities, maximum finite words, silence, and noise round-tripped. The noise fixtures did not choose raw storage, so the raw decoder was checked separately.
+
+This is a tile-level result. The tracked encoder does not yet write a complete indexed file or expose a WinForms workflow. Archive formats, source retention and package verification remain unchanged.

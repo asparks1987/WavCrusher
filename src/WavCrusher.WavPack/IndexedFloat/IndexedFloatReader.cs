@@ -347,7 +347,7 @@ public sealed class IndexedFloatReader : IDisposable
             ReadAt(file, header, rankPosition);
             int peak = header[0], mode = header[1], length = BinaryPrimitives.ReadInt32LittleEndian(header[2..]);
             rankPosition += header.Length;
-            if (peak is < 1 or > 254 || mode is not (0 or 4 or 5) ||
+            if (peak is < 1 or > 254 || mode is not (0 or 4 or 5 or 6) ||
                 (mode == 4 && owner.layout.Gain == 0) || length is < 1 or > MaxRankBytes || length > rankEnd - rankPosition)
                 throw new InvalidDataException("Invalid indexed rank tile.");
 
