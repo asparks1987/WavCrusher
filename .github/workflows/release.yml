@@ -1,0 +1,69 @@
+name: Build WavCrusher release
+
+on:
+  push:
+    tags: ['v[0-9]*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Installer version without the leading v (example: 1.0.22a)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-msi:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Build the self-contained Windows x64 MSI
+        shell: powershell
+        env:
+          MANUAL_VERSION: ${{ inputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = if ($env:GITHUB_EVENT_NAME -eq 'push') {
+              $env:GITHUB_REF_NAME.Substring(1)
+          } else {
+              $env:MANUAL_VERSION
+          }
+          if ($version -cnotmatch '\A[0-9]+\.[0-9]+\.[0-9]+[A-Za-z0-9._-]*\z') {
+              throw 'Use a version such as 1.0.22a, with no leading v in the manual input.'
+          }
+          & .\build_installer.ps1 -ProductVersion $version
+      - name: Upload the MSI
+        uses: actions/upload-artifact@v4
+        with:
+          name: WavCrusher-Windows-x64-MSI
+          path: artifacts/installer/*.msi
+          if-no-files-found: error
+          compression-level: 0
+
+  draft-release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: build-msi
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: WavCrusher-Windows-x64-MSI
+          path: release-assets
+      - name: Create draft release and attach the MSI
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release-assets/*.msi \
+            --verify-tag --generate-notes --draft --title "WavCrusher $GITHUB_REF_NAME"
