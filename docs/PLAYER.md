@@ -26,6 +26,8 @@ Use Ctrl or Shift to select multiple tracks, then right-click a selected row (or
 
 The player targets mono/stereo PCM in WAV and pure-lossless WavPack, through 32-bit integer or IEEE float at 48 kHz. Hybrid WavPack, DSD, multichannel, and higher sample rates are outside this playback scope. Existing archive capabilities are not limited by the player. WavPack streams in bounded blocks through the bundled decoder, without a temporary WAV on disk. The displayed Windows shared-mix format is not a bit-perfect hardware-output claim.
 
+The main player always applies a subtle playback voicing: a gentle high-frequency lift based on the [Audio EQ Cookbook](https://www.w3.org/TR/audio-eq-cookbook/), a small stereo-width lift mostly above the bass, and shared gain to leave room for peaks. Mono receives the tonal lift without widening. The player does not expose a switch for this effect. It only changes samples sent to the speakers; source files, compression, verification, restores, and the separate experimental float preview are unchanged.
+
 ## Compress and restore
 
 - **Compress a copy** saves a verified `.wv` in a folder you choose and keeps the WAV. It uses the same byte-for-byte round-trip check as package creation. The library remembers the original size, compressed size, and verification hashes.

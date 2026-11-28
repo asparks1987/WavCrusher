@@ -32,10 +32,12 @@ internal sealed class PlaybackSession
     {
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(token);
         using var source = PcmSource.Open(path, decoder, offset, total, linked.Token);
+        var voicing = new PlaybackVoicing(source.Format);
         int blockBytes = BlockFrames * source.Format.FrameBytes;
+        int outputFrameBytes = voicing.OutputFormat.FrameBytes;
         int bufferedBlocks = Math.Max(8, (source.Format.SampleRate + BlockFrames - 1) / BlockFrames);
         using var queue = new BlockingCollection<DecodedBlock>(boundedCapacity: bufferedBlocks);
-        var recycled = new ConcurrentQueue<byte[]>();
+        var recycled = new ConcurrentQueue<DecodedBlock>();
         var decode = Task.Factory.StartNew(() =>
         {
             try
@@ -43,11 +45,12 @@ internal sealed class PlaybackSession
                 while (true)
                 {
                     if (!recycled.TryDequeue(out var block))
-                        block = new byte[blockBytes];
-                    int count = source.ReadFrames(block, linked.Token) * source.Format.FrameBytes;
+                        block = new DecodedBlock(new byte[blockBytes], new byte[BlockFrames * outputFrameBytes], 0);
+                    int count = source.ReadFrames(block.Samples!, linked.Token) * source.Format.FrameBytes;
                     if (count == 0)
                         break;
-                    queue.Add(new DecodedBlock(block, count), linked.Token);
+                    voicing.Process(block.Samples.AsSpan(0, count), block.RenderSamples.AsSpan());
+                    queue.Add(block with { Bytes = count }, linked.Token);
                 }
                 source.Complete(linked.Token);
             }
@@ -60,7 +63,7 @@ internal sealed class PlaybackSession
         IntPtr audioScheduling = IntPtr.Zero;
         try
         {
-            using var output = new WasapiOutput(source.Format);
+            using var output = new WasapiOutput(voicing.OutputFormat);
             uint taskIndex = 0;
             audioScheduling = AvSetMmThreadCharacteristicsW("Audio", ref taskIndex);
             Interlocked.Exchange(ref position, offset);
@@ -122,14 +125,15 @@ internal sealed class PlaybackSession
                 {
                     int frames = Math.Min(writable, (pending.Bytes - pendingOffset) / source.Format.FrameBytes);
                     int bytes = frames * source.Format.FrameBytes;
-                    output.Write(pending.Samples!, pendingOffset, frames, bytes);
+                    int outputOffset = pendingOffset / source.Format.FrameBytes * outputFrameBytes;
+                    output.Write(pending.RenderSamples!, outputOffset, frames, frames * outputFrameBytes);
                     CaptureSignal(pending.Samples!, pendingOffset, frames, source.Format.FrameBytes);
                     submitted += frames;
                     writable -= frames;
                     pendingOffset += bytes;
                     if (pendingOffset == pending.Bytes)
                     {
-                        recycled.Enqueue(pending.Samples!);
+                        recycled.Enqueue(pending);
                         pending = default;
                         pendingOffset = 0;
                     }
@@ -188,7 +192,7 @@ internal sealed class PlaybackSession
         }
     }
 
-    private readonly record struct DecodedBlock(byte[]? Samples, int Bytes);
+    private readonly record struct DecodedBlock(byte[]? Samples, byte[]? RenderSamples, int Bytes);
 
     [DllImport("avrt.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
