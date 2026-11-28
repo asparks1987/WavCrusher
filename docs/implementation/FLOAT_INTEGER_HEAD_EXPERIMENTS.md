@@ -232,3 +232,19 @@ The tracked encoder now derives the 18-bit integer heads, reversible mid/side an
 The focused harness rebuilt the library and encoded and decoded 336 matched windows on all 14 float demos using nonzero predictor coefficients. All PCM bytes matched. The encoder chose 288 gain-shaped fixed-state and 48 plain rank packets. Signed zero, subnormals, NaN payloads, infinities, maximum finite words, silence, and noise round-tripped. The noise fixtures did not choose raw storage, so the raw decoder was checked separately.
 
 This is a tile-level result. The tracked encoder does not yet write a complete indexed file or expose a WinForms workflow. Archive formats, source retention and package verification remain unchanged.
+
+## Verified Whole-File Writer in the Application Library
+
+`IndexedFloatEncoder` now writes complete WFB2 previews for stereo IEEE float32 RIFF WAVs at 44.1 and 48 kHz. It learns its gain and predictor table from the input, processes one indexed group at a time, and uses only bundled WavPack tools. It stages the output, verifies a full streamed reconstruction against the original length and SHA-256, and moves it into place without overwriting any existing path. The original is never removed.
+
+| Whole-WAV benchmark | Result |
+| --- | ---: |
+| Demo WAVs | 14 |
+| Original bytes | 1,208,625,530 |
+| Verified WFB2 bytes | 872,476,176 |
+| Aggregate reduction | 27.8125% |
+| Mean track reduction | 27.8608% |
+| Smaller than direct fast WavPack | 13 of 14; 7,738,344 bytes smaller overall |
+| Total encoding and verification | 106.83 s |
+
+Every published archive hash and final-frame seek matched. Four-second indexed boundary playback matched the 44.1 and 48 kHz sources exactly with zero underruns. A destination conflict left the existing bytes unchanged, and a failed decoder verification did not publish an archive or change the source. The focused harness used the built library. The writer and reader are not yet exposed in WinForms; standard WavPack packages and source retention remain unchanged.
