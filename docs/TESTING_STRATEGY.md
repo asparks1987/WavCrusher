@@ -21,6 +21,8 @@ No mocked test can substitute for the release corpus round trip.
 
 The WavPack integration fixtures compare full 32-bit integer and float PCM at 48 kHz against known WAV bytes, including seeks. They do not exercise physical audio output. Before publishing a player build, run the clean-install, device, and concurrent playback checks in the [player guide](PLAYER.md).
 
+Check auto-add with WAVs present at startup, WAVs copied while the player is open, nested folders, active writes, and explicit removals. For in-place replacement, start with disposable files and cover confirmation declined, successful replacement and byte-exact restore, existing destination, locked or changed WAV, failed catalog save, and cancellation before removal. Check that queue and saved playlists point at the `.wv` only after successful replacement. For the MSI, check the agreement and install to a non-default directory on a clean machine.
+
 ## 3. Test layers
 
 ### 3.1 Domain unit tests

@@ -16,6 +16,8 @@ A WavCrusher release must be:
 
 The build script produces a **self-contained Windows x64 MSI installer** plus a published application folder under `artifacts/`. The installer gives users a setup flow, desktop shortcut, and themed icon. WavPack sidecars remain visible in the installed payload. The v1.0.21a alpha installer predates the current player; do not advertise player features for that historical artifact.
 
+For an installer-only build command, run `.\build_installer.ps1`. It uses the shared WiX builder and prompts for a version unless you pass `-ProductVersion`. The MSI shows the MIT user agreement and lets the user change the default `C:\Program Files\WavCrusher` install directory. The per-user auto-add folder is created by the app, not owned by the MSI.
+
 Current installed layout:
 
 ```text

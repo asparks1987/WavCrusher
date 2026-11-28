@@ -14,15 +14,15 @@ WavCrusher lets you play standard WavPack files directly, store large WAV collec
 
 | View or action | What you can do |
 |---|---|
-| **Library** | Add or drop WAV and WavPack files and folders, search by title, artist, album, or filename, and inspect per-track format and sizes. Removing a library entry does not delete the file. |
+| **Library** | Add or drop WAV and WavPack files and folders, or drop WAVs into `AutomaticallyAddToWavCrusher` for automatic indexing. Search and inspect per-track sizes without changing your files. |
 | **Now Playing** | Play WAV and lossless WavPack with a live spectrogram, queue, seek, volume, mute, shuffle, repeat, and saved playlists. |
-| **Compress to library** | Produce a directly playable lossless `.wv` beside the source WAV or in another folder, even on the same drive. The original always stays in place. |
+| **Library compression** | Keep the WAV with **Compress a copy**, or confirm **Compress & replace WAV** to keep a verified, directly playable `.wv` in the same folder and permanently remove the WAV after verification. |
 | **Restore original WAV** | Decode a standalone `.wv` without replacing an existing file. Use recorded archive and original WAV hashes when available. |
 | **Archive & Restore** | Scan a folder tree, create a verified `.tar.gz` with standard `.wv` files and a manifest, and recover to a chosen folder or to the original locations. |
 
 Playback supports mono and stereo PCM WAV and pure-lossless WavPack through **32-bit integer or IEEE float at 48 kHz**. It decodes in bounded blocks without creating a temporary WAV. The app displays the source and Windows shared-mix formats separately; a 32-bit source does not imply native 32-bit hardware output.
 
-On suitable collections, earlier runs landed around **30-50% of the original WAV size**. This is an observed range, not a guarantee. Use the original and compressed byte counts displayed for each track. Keeping both the source and compressed version uses space until you make a separate retention decision.
+On suitable collections, earlier runs landed around **30-50% of the original WAV size**. This is an observed range, not a guarantee. Use the original and compressed byte counts displayed for each track. If you replace originals to reclaim disk space, keep a separate verified backup.
 
 ## Get started
 

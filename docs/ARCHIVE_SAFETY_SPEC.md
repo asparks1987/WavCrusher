@@ -33,7 +33,9 @@ After the final `.tar.gz` is created, WavCrusher must decompress and extract it 
 
 ## Standalone player files
 
-Library compression uses the same per-file verification chain, but does not produce a backup package and must keep all source files. Playback is read-only and never counts as full-file verification. Library removal changes only catalog metadata. Standalone restore must not overwrite an existing file, and must compare the restored byte length and SHA-256 when original evidence is available.
+Library compression uses the same per-file verification chain but does not produce a backup package. Copy-only compression keeps the WAV. **Compress & replace WAV** requires separate, explicit confirmation and writes the `.wv` beside the WAV without overwriting existing files. It saves verification evidence to the catalog before removal, locks and rechecks the published archive's length and SHA-256, then locks the WAV, verifies its original length and SHA-256, and removes it through that same [Windows file handle](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-setfileinformationbyhandle). A conflict, failed check, cancellation before removal, or inability to lock the WAV keeps the source. The published `.wv`, if verified, remains usable even when removal fails.
+
+Playback is read-only and never counts as full-file verification. Auto-add and removal from the library change only catalog metadata. Standalone restore must not overwrite an existing file, and must compare the restored byte length and SHA-256 when original evidence is available.
 
 Standalone library jobs write explicitly named outputs rather than scanning overlapping roots. They can write beside the input or to another folder on the same drive. An output must not be the input or replace an existing file or directory, and the chosen output folder must not be reached through a directory link or junction.
 

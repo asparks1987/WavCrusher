@@ -31,6 +31,7 @@ public partial class Form1
     private readonly Dictionary<string, string> queueDurations = new(StringComparer.OrdinalIgnoreCase);
     private Button playPause = null!;
     private Button convertTracks = null!;
+    private Button replaceTracks = null!;
     private Button restoreTracks = null!;
     private Button cancelLibraryJob = null!;
     private MusicLibrary musicLibrary = new();
@@ -73,12 +74,14 @@ public partial class Form1
         libraryActions.Controls.Add(librarySearch);
         libraryActions.Controls.Add(MakeButton("Add files...", async () => await AddFilesAsync()));
         libraryActions.Controls.Add(MakeButton("Add folder...", async () => await AddFolderAsync()));
+        libraryActions.Controls.Add(MakeButton("Open auto-add folder", OpenLibraryInbox));
         libraryActions.Controls.Add(MakeButton("Queue selected", () => AddSelectionToQueue()));
         libraryActions.Controls.Add(MakeButton("Remove from library", RemoveLibrarySelection));
-        convertTracks = MakeButton("Compress to library...", async () => await RunLibraryJobAsync(restore: false));
+        replaceTracks = MakeButton("Compress & replace WAV...", async () => await RunLibraryJobAsync(restore: false, replace: true));
+        convertTracks = MakeButton("Compress a copy...", async () => await RunLibraryJobAsync(restore: false));
         restoreTracks = MakeButton("Restore original WAV...", async () => await RunLibraryJobAsync(restore: true));
         cancelLibraryJob = MakeButton("Cancel job", () => _operationCancellation?.Cancel());
-        libraryActions.Controls.AddRange([convertTracks, restoreTracks, cancelLibraryJob]);
+        libraryActions.Controls.AddRange([replaceTracks, convertTracks, restoreTracks, cancelLibraryJob]);
         libraryTracks.Columns.Add("Title", 230);
         libraryTracks.Columns.Add("Artist", 120);
         libraryTracks.Columns.Add("Album", 120);
@@ -212,6 +215,7 @@ public partial class Form1
         var timer = new System.Windows.Forms.Timer(components!) { Interval = 125 };
         timer.Tick += (_, _) => UpdatePlaybackUi();
         timer.Start();
+        StartLibraryInbox();
         tabs.SelectedTab = playerTab;
         Controls.Add(shell);
     }
@@ -314,6 +318,7 @@ public partial class Form1
                 if (existing.Add(track.Path))
                 {
                     musicLibrary.Tracks.Add(track);
+                    musicLibrary.IgnoredInboxPaths.RemoveAll(path => path.Equals(track.Path, StringComparison.OrdinalIgnoreCase));
                     added++;
                 }
             }
@@ -392,7 +397,11 @@ public partial class Form1
     {
         var selected = SelectedTracks();
         foreach (var track in selected)
+        {
             musicLibrary.Tracks.Remove(track);
+            if (IsLibraryInboxPath(track.Path) && !musicLibrary.IgnoredInboxPaths.Contains(track.Path, StringComparer.OrdinalIgnoreCase))
+                musicLibrary.IgnoredInboxPaths.Add(track.Path);
+        }
         RefreshLibrary();
         libraryStatus.Text = "Removed from the library only. No files were deleted.";
         SaveMusicLibrary();
@@ -682,11 +691,12 @@ public partial class Form1
     private void SetLibraryJobBusy(bool busy)
     {
         convertTracks.Enabled = !busy;
+        replaceTracks.Enabled = !busy;
         restoreTracks.Enabled = !busy;
         cancelLibraryJob.Enabled = busy;
     }
 
-    private async Task RunLibraryJobAsync(bool restore)
+    private async Task RunLibraryJobAsync(bool restore, bool replace = false)
     {
         if (_operationCancellation is not null)
             return;
@@ -697,17 +707,36 @@ public partial class Form1
             return;
         }
 
-        using var dialog = new FolderBrowserDialog
+        string? chosenFolder = null;
+        if (replace)
         {
-            Description = restore ? "Choose where to save the restored WAV files" : "Choose where to save the verified WavPack tracks"
-        };
-        if (dialog.ShowDialog(this) != DialogResult.OK)
-            return;
+            if (!libraryWritable)
+            {
+                libraryStatus.Text = "WAV replacement requires a writable library so verification evidence can be saved.";
+                return;
+            }
+            if (MessageBox.Show(this,
+                    "WavCrusher will save a verified WavPack file beside each selected WAV, then permanently remove the original WAV. " +
+                    "This does not create a backup package. Keep a separate backup before continuing. Replace the selected WAV files?",
+                    "Permanently replace WAV files?", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+                return;
+        }
+        else
+        {
+            using var dialog = new FolderBrowserDialog
+            {
+                Description = restore ? "Choose where to save the restored WAV files" : "Choose where to save the verified WavPack tracks"
+            };
+            if (dialog.ShowDialog(this) != DialogResult.OK)
+                return;
+            chosenFolder = dialog.SelectedPath;
+        }
 
         using var job = new CancellationTokenSource();
         _operationCancellation = job;
         SetBusy(true);
         int succeeded = 0;
+        int replaced = 0;
         var issues = new List<string>();
         try
         {
@@ -717,9 +746,12 @@ public partial class Form1
                 var track = tracks[i];
                 int item = i + 1;
                 libraryStatus.Text = FormattableString.CurrentCulture($"{item}/{tracks.Length} | {track.Title}");
+                bool pendingReplacement = false;
                 try
                 {
-                    var output = ChooseLibraryDestination(track.Path, dialog.SelectedPath, restore ? ".wav" : ".wv");
+                    var output = ChooseLibraryDestination(track.Path, chosenFolder ?? Path.GetDirectoryName(track.Path)!, restore ? ".wav" : ".wv");
+                    if (replace && (File.GetAttributes(track.Path) & FileAttributes.ReparsePoint) != 0)
+                        throw new IOException("A linked WAV cannot be replaced.");
                     var progress = new Progress<ArchiveItemProgress>(p =>
                     {
                         if (ReferenceEquals(_operationCancellation, job))
@@ -728,13 +760,31 @@ public partial class Form1
                     var result = await Task.Run(() => restore
                         ? RestoreLibraryTrackAsync(track, output, job.Token)
                         : CompressLibraryTrackAsync(track, output, progress, job.Token), job.Token);
+                    if (IsDisposed || Disposing)
+                        return;
                     musicLibrary.Tracks.RemoveAll(t => t.Path.Equals(result.Path, StringComparison.OrdinalIgnoreCase));
                     musicLibrary.Tracks.Add(result);
                     succeeded++;
+                    if (replace)
+                    {
+                        pendingReplacement = true;
+                        var evidence = result.Evidence ?? throw new InvalidDataException("No verified track evidence was available.");
+                        job.Token.ThrowIfCancellationRequested();
+                        // Persist the verified replacement before beginning permanent WAV removal.
+                        musicLibrary.Save();
+                        await Task.Run(() => VerifiedLibraryReplacement.RemoveVerifiedSource(track.Path, result.Path, evidence, job.Token), job.Token);
+                        pendingReplacement = false;
+                        replaced++;
+                        if (IsDisposed || Disposing)
+                            return;
+                        ReplaceLibraryReferences(track.Path, result.Path);
+                        musicLibrary.Save();
+                    }
                 }
                 catch (Exception ex) when (IsPlayerError(ex))
                 {
-                    issues.Add($"{Path.GetFileName(track.Path)}: {ex.Message}");
+                    var detail = pendingReplacement ? $"Verified WavPack saved; WAV removal did not complete. {ex.Message}" : ex.Message;
+                    issues.Add($"{Path.GetFileName(track.Path)}: {detail}");
                 }
             }
         }
@@ -748,13 +798,34 @@ public partial class Form1
         if (IsDisposed)
             return;
         RefreshLibrary();
+        if (replaced > 0)
+            RefreshQueue();
         var label = restore ? "Restored" : "Compressed and verified";
-        libraryStatus.Text = FormattableString.CurrentCulture($"{label}: {succeeded:N0}/{tracks.Length:N0}. Sources were kept.");
+        var sourceStatus = replace ? FormattableString.CurrentCulture($"WAVs replaced: {replaced:N0}/{tracks.Length:N0}.") : "Sources were kept.";
+        libraryStatus.Text = FormattableString.CurrentCulture($"{label}: {succeeded:N0}/{tracks.Length:N0}. {sourceStatus}");
         if (succeeded > 0)
             SaveMusicLibrary();
         if (issues.Count > 0)
             MessageBox.Show(this, string.Join(Environment.NewLine, issues.Take(12)),
                 "Library job completed with issues", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+    }
+
+    private void ReplaceLibraryReferences(string sourcePath, string archivePath)
+    {
+        string ReplacePath(string path) => path.Equals(sourcePath, StringComparison.OrdinalIgnoreCase) ? archivePath : path;
+
+        musicLibrary.Tracks.RemoveAll(track => track.Path.Equals(sourcePath, StringComparison.OrdinalIgnoreCase));
+        for (int i = 0; i < musicLibrary.Playlists.Count; i++)
+        {
+            var playlist = musicLibrary.Playlists[i];
+            musicLibrary.Playlists[i] = playlist with { Tracks = playlist.Tracks.Select(ReplacePath).ToArray() };
+        }
+        for (int i = 0; i < queuePaths.Count; i++)
+            queuePaths[i] = ReplacePath(queuePaths[i]);
+        if (queueDurations.Remove(sourcePath, out var duration))
+            queueDurations[archivePath] = duration;
+        if (currentTrack is not null)
+            currentTrack = ReplacePath(currentTrack);
     }
 
     private static string ChooseLibraryDestination(string source, string folder, string extension)

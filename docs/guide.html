@@ -59,6 +59,7 @@ dotnet run --project src/WavCrusher.WinForms --no-build</code></pre>
           <p>The shared transport has play, pause, stop, previous, next, seek, volume, and mute. The spectrogram visualizes the decoded track. <strong>Remove from library</strong> removes the catalog entry, not the media file.</p>
           <p><strong>Playback scope:</strong> mono and stereo PCM WAV and pure-lossless WavPack, up to 32-bit integer or 32-bit IEEE float at 48 kHz. Hybrid WavPack, DSD, multichannel, and higher rates are outside the tested player scope. The compression workflow is separate. The displayed Windows shared mix can differ from the source format; it is not a bit-perfect hardware-output claim.</p>
           <p>The local catalog, playlists, and standalone verification evidence are saved under <code>%LOCALAPPDATA%\WavCrusher\library-v1.json</code>. Keep a backup of that file if you want to retain that evidence and your playlists.</p>
+          <p>Use <strong>Open auto-add folder</strong> to find <code>%LOCALAPPDATA%\WavCrusher\AutomaticallyAddToWavCrusher</code>. WAVs dropped there or in its subfolders are indexed automatically without being copied or moved.</p>
         </section>
 
         <section id="compress">
@@ -68,7 +69,7 @@ dotnet run --project src/WavCrusher.WinForms --no-build</code></pre>
             <li>Click <strong>Compress to library...</strong> and choose the output folder. The same folder, a parent folder, or another folder on the same drive is allowed. Output folder links and junctions are not allowed.</li>
             <li>Wait for verification. For a verified conversion, the library adds the new, directly playable <code>.wv</code> and records the measured original and compressed sizes and the verification hashes.</li>
           </ol>
-          <p>Standalone compression always keeps your source WAV. It does not make a backup package or use the package source-removal option. Compression savings vary with the track.</p>
+          <p><strong>Compress a copy</strong> keeps the WAV. <strong>Compress &amp; replace WAV</strong> asks for confirmation, writes beside the WAV, and permanently removes the original only after byte-for-byte verification and a final hash check. Neither action makes a backup package. Keep a separate backup before replacing originals.</p>
         </section>
 
         <section id="restore">
@@ -102,7 +103,7 @@ Get-FileHash "D:\Recovered\Track.wav" -Algorithm SHA256</code></pre>
           <h2>Verification and source safety</h2>
           <p>WavCrusher hashes the entire source WAV, encodes losslessly, independently decodes the candidate, then compares the restored length and SHA-256. The byte comparison includes more than the audio samples: it also covers the original file wrapper.</p>
           <p>For package jobs, WavCrusher also extracts the completed <code>.tar.gz</code> and compares its contents to the verified payload. Playing a file is never a substitute for these checks.</p>
-          <aside class="guide-note"><strong>Permanent removal is optional.</strong> Leave <strong>Remove source files after verified package creation</strong> unchecked to keep all sources. If you confirm it, cleanup is only for verified items after the package passes validation and after checking that the source still matches its recorded SHA-256. Standalone jobs never remove their inputs.</aside>
+          <aside class="guide-note"><strong>Permanent removal is optional.</strong> Leave <strong>Remove source files after verified package creation</strong> unchecked to keep all package sources. If you confirm it, cleanup is only for verified items after the package passes validation and the source still matches its recorded SHA-256. This setting does not affect library jobs.</aside>
           <p>Allow space for the compressed output, temporary restored WAVs, and package verification scratch data. Store redundant copies on independent storage and do a restore drill before making retention decisions.</p>
         </section>
 

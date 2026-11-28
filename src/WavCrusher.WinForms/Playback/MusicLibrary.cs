@@ -82,6 +82,7 @@ internal sealed class MusicLibrary
 
     public List<LibraryTrack> Tracks { get; init; } = [];
     public List<SavedPlaylist> Playlists { get; init; } = [];
+    public List<string> IgnoredInboxPaths { get; init; } = [];
 
     public static MusicLibrary Load()
     {

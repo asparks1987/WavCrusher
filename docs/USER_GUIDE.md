@@ -13,17 +13,19 @@ dotnet run --project src/WavCrusher.WinForms --no-build
 
 Use **Open tracks...** in **Now Playing**, or select **Library** to add files or a folder. Dragging files or folders onto the library list works too. Library entries point to the media at its existing location. Adding or removing an entry doesn't copy or delete the media.
 
+Choose **Open auto-add folder** to open `%LOCALAPPDATA%\WavCrusher\AutomaticallyAddToWavCrusher`. WAVs in this folder and its subfolders appear automatically at startup or within a few seconds after adding them. They stay where you put them. If you remove one from the library, you can use **Add files** to add it again.
+
 Double-click a library track to play it, or select tracks and choose **Queue selected**. In **Now Playing**, use the live spectrogram, seek slider, volume and mute, and playlist controls. The [player guide](PLAYER.md) explains search, playlists, supported formats, and the local catalog.
 
 ## 2. Compress or restore one or more selected tracks
 
-### Compress to library
+### Compress a copy or replace a WAV
 
 1. In **Library**, select the WAV files you want to convert.
-2. Choose **Compress to library...** and select an existing output folder. You can choose the source folder itself, a parent folder, or another folder on the same drive. Don't select a destination reached through a directory link or junction.
-3. Wait for verification. On success the `.wv` is added to your library, and the app remembers the measured sizes and file hashes.
+2. Choose **Compress a copy...** and select an existing folder to keep the WAV. Or choose **Compress & replace WAV...** and confirm permanent removal; this saves the `.wv` next to the original. Don't use a folder reached through a directory link or junction.
+3. Wait for verification. The `.wv` is added to your library with its sizes and file hashes. In replacement mode, the WAV is removed only after the full round-trip test, saving verification evidence, and a final hash check of both files. If removal fails, the WAV is kept and the app reports the issue.
 
-This action leaves the original WAV untouched. It does not make a `.tar.gz` or use the backup source-removal option. If multiple selected files have the same output name or a `.wv` already exists, choose a different destination for the conflicting item. Nothing is overwritten.
+Neither action makes a `.tar.gz` or uses the package source-removal option. Keep a separate backup before replacing originals. Existing `.wv` files aren't overwritten. For a conflicting name, use **Compress a copy** and choose a different destination.
 
 ### Restore original WAV
 
@@ -46,7 +48,7 @@ Use enough free space for the compressed output, temporary restored WAV copies, 
 
 ### Optional permanent source removal
 
-**Remove source files after verified package creation** is off by default and warns before use. It applies only to verified items after both the `.wv` and final package have passed their checks and the original source hash is rechecked. It does not remove inputs from a standalone library job. Keep redundant verified copies and perform a recovery drill before enabling permanent cleanup.
+**Remove source files after verified package creation** is off by default and warns before use. It applies only to verified items after both the `.wv` and final package have passed their checks and the original source hash is rechecked. It is separate from library replacement. Keep redundant verified copies and perform a recovery drill before enabling permanent cleanup.
 
 ## 4. Restore from a package
 

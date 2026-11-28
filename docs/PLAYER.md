@@ -5,6 +5,8 @@ This guide documents the current source build. The v1.0.21a installer predates t
 ## Listen to the files you keep
 
 1. Open **Library** and select **Add files** or **Add folder**, or drop audio files onto the list. The library references existing files without copying them.
+
+To auto-add tracks, use **Open auto-add folder** and place WAVs in `%LOCALAPPDATA%\WavCrusher\AutomaticallyAddToWavCrusher` or its subfolders. The app scans on startup and every few seconds while idle, and retries files it cannot yet open. Removing a track from the library keeps the file and stops it from being re-added automatically; **Add files** overrides that choice.
 2. Find a track by title, artist, album, or filename. WavPack APEv2 text tags are read when present; files without tags use their filenames.
 3. Double-click a track to play it and queue the visible library, or select specific tracks and click **Queue selected**.
 4. Open **Now Playing** to see the silver transport deck, current track, and live audio spectrogram. Reorder the queue, turn on shuffle or repeat, and save or load a named playlist. The playback bar stays visible while you switch tabs.
@@ -20,7 +22,8 @@ The player targets mono/stereo PCM in WAV and pure-lossless WavPack, through 32-
 
 ## Compress and restore
 
-- **Compress to library** can save the verified `.wv` beside the source WAV or in another folder on the same drive. It uses the same byte-for-byte round-trip check as package creation. The library remembers the original size, compressed size, and verification hashes. Your source WAVs remain untouched, even if package source cleanup is on.
+- **Compress a copy** saves a verified `.wv` in a folder you choose and keeps the WAV. It uses the same byte-for-byte round-trip check as package creation. The library remembers the original size, compressed size, and verification hashes.
+- **Compress & replace WAV** saves the verified `.wv` beside the WAV. After confirmation, WavCrusher saves the evidence, rechecks both files, then permanently removes the WAV and updates library, queue, and saved playlist paths. A failed check or locked file keeps the WAV. This is not a backup package; keep a separate copy before using it.
 - **Restore original WAV** can write beside the `.wv` or to another folder. If the original WAV is still there, choose another folder: the player never overwrites an existing file. It checks the recorded archive hash and restored WAV length and SHA-256 when they are available. An imported `.wv` without original evidence can be decoded, but the app cannot independently prove that its wrapper is identical to a WAV it has never seen.
 - **Archive & Restore** retains the existing backup package, package verification, source cleanup, and recovery workflows. Playback is not proof of archival integrity. Removing a track from the library removes its catalog entry, not the media file.
 

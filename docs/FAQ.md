@@ -18,11 +18,11 @@ No. WavCrusher shows the source format and Windows shared-mix format separately.
 
 ## Can I save on the same drive or in the same folder?
 
-Yes for standalone **Compress to library** and **Restore original WAV** jobs, provided the destination isn't an existing file and the folder isn't reached through a directory link or junction. The source stays untouched. Recursive package jobs can also use the same drive, but require distinct directory trees that don't overlap.
+Yes. **Compress a copy** and **Restore original WAV** keep their inputs and can write to an existing folder on the same drive. **Compress & replace WAV** always writes beside the WAV. None of these jobs overwrite existing outputs or use destination folders reached through links or junctions. Recursive packages require distinct directory trees that don't overlap.
 
 ## Will WavCrusher delete my original audio?
 
-Not by default. Removing a library entry or running a standalone job does not delete audio. The separate package-only checkbox can remove a verified source after the final package passes validation and the source hash is rechecked. It is explicit and permanent. Keep redundant copies and run a recovery drill before using it.
+Not by default. **Compress & replace WAV** asks for confirmation, then permanently removes the WAV only after verifying the new `.wv` and rechecking both files. The separate package checkbox requires final package validation as well. Simply importing or removing a library entry never deletes audio. Keep redundant copies and run a recovery drill before either removal workflow.
 
 ## Does lossless mean that the entire WAV comes back?
 
@@ -30,11 +30,13 @@ For an item verified by WavCrusher, yes. The app restores the candidate and comp
 
 ## How much space will I save?
 
-Earlier runs on suitable WAV collections produced archives around **30-50% of the original WAV size**. It varies with source content. The player and archive workflow show measured sizes rather than promising a ratio. Standalone jobs keep the source, so making a compressed copy alone does not free space until you make a separate retention decision.
+Earlier runs on suitable WAV collections produced archives around **30-50% of the original WAV size**. It varies with source content. The player and archive workflow show measured sizes rather than promising a ratio. A compressed copy alone does not free space; use the separate verified replacement action when you intend to keep just the `.wv` locally.
 
 ## Where are my playlists?
 
 The library catalog, saved playlists, and standalone verification evidence are stored in `%LOCALAPPDATA%\WavCrusher\library-v1.json`. The catalog points to local media paths; back up the media separately and keep that JSON if you need the metadata.
+
+The library scans `%LOCALAPPDATA%\WavCrusher\AutomaticallyAddToWavCrusher` at startup and every few seconds while idle. **Open auto-add folder** takes you there. WAVs are indexed in place, including in subfolders. If you remove an auto-added track, use **Add files** to add it back.
 
 ## Can I recover without the app?
 

@@ -14,6 +14,8 @@ WavCrusher is an open-source desktop application for reducing the storage footpr
 
 The current source includes a local library, direct WAV and WavPack playback, a Now Playing spectrogram and queue, and standalone verified compression and restore. Its player scope is mono and stereo PCM through 32-bit integer or IEEE float at 48 kHz. WavCrusher's official distribution is free under the MIT License, with attribution to original developer Aryn Mikel Sparks and project contributors.
 
+The player can index WAVs in a per-user auto-add folder without moving them. Standalone compression offers a copy-only workflow and a separately confirmed in-place WAV replacement. Replacement requires recorded byte-for-byte verification and a final recheck of both files; it does not substitute for package validation or a separate backup.
+
 The product is aimed at recording studios, musicians, researchers, oral-history projects, sound designers, archivists, and individuals who have large WAV collections but do not want proprietary archive lock-in or lossy conversion.
 
 ## 2. Problem
