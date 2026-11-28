@@ -23,6 +23,12 @@ The WavPack integration fixtures compare full 32-bit integer and float PCM at 48
 
 Check auto-add with WAVs present at startup, WAVs copied while the player is open, nested folders, active writes, and explicit removals. For in-place replacement, start with disposable files and cover confirmation declined, successful replacement and byte-exact restore, existing destination, locked or changed WAV, failed catalog save, and cancellation before removal. Check that queue and saved playlists point at the `.wv` only after successful replacement. For the MSI, check the agreement and install to a non-default directory on a clean machine.
 
+### Windows x64 installer and replacement smoke check (`0.0.1-smoke`)
+
+- `build_installer.ps1` published a self-contained Release build and produced an MSI. Read-only inspection of its database confirmed that the MIT agreement leads to an editable install directory, defaulting to WavCrusher under 64-bit Program Files.
+- An isolated harness called the published replacement code with generated WAVs and the bundled WavPack tools. It confirmed successful removal and byte-exact recovery, including a second decode after removal. Changed source or archive bytes, a locked WAV, and cancellation preserved the source. A destination conflict preserved both existing files, and an invalid WAV did not publish an archive.
+- This check did not install the MSI, drive the WinForms dialogs, or test auto-add, catalog failure, or queue and playlist updates end to end. The full suite was not run.
+
 ## 3. Test layers
 
 ### 3.1 Domain unit tests
