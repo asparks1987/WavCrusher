@@ -7,6 +7,10 @@ This guide documents the current source build. The v1.0.21a installer predates t
 1. Open **Library** and select **Add files** or **Add folder**, or drop audio files onto the list. The library references existing files without copying them.
 
 To auto-add tracks, use **Open auto-add folder** and place WAVs in `%LOCALAPPDATA%\WavCrusher\AutomaticallyAddToWavCrusher` or its subfolders. The app scans on startup and every few seconds while idle, and retries files it cannot yet open. Removing a track from the library keeps the file and stops it from being re-added automatically; **Add files** overrides that choice.
+
+The **Availability** column updates for all library tracks, not just auto-added WAVs. A file removed outside the app or on a disconnected drive shows as **Missing**; the catalog entry stays saved and becomes **Available** when the file is back at the same path. To clear stale entries, select them and choose **Remove from library**.
+
+Use Ctrl or Shift to select multiple tracks, then right-click a selected row (or press Shift+F10). The menu offers playback, queueing, verified compression, restore, and catalog-only removal. Actions apply to eligible tracks in the selection. Replacing a WAV still requires separate confirmation.
 2. Find a track by title, artist, album, or filename. WavPack APEv2 text tags are read when present; files without tags use their filenames.
 3. Double-click a track to play it and queue the visible library, or select specific tracks and click **Queue selected**.
 4. Open **Now Playing** to see the silver transport deck, current track, and live audio spectrogram. Reorder the queue, turn on shuffle or repeat, and save or load a named playlist. The playback bar stays visible while you switch tabs.

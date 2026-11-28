@@ -43,6 +43,7 @@ public partial class Form1
     private string? currentTrack;
     private bool draggingSeek;
     private bool libraryWritable = true;
+    private bool refreshingLibrary;
     private int queueIndex = -1;
 
     private void InitializePlayer(Control archiveLayout)
@@ -86,6 +87,7 @@ public partial class Form1
         libraryTracks.Columns.Add("Artist", 120);
         libraryTracks.Columns.Add("Album", 120);
         libraryTracks.Columns.Add("Type", 60);
+        libraryTracks.Columns.Add("Availability", 100);
         libraryTracks.Columns.Add("Location", 430);
         libraryLayout.Controls.Add(libraryTracks, 0, 1);
         libraryLayout.Controls.Add(trackDetails, 0, 2);
@@ -99,7 +101,12 @@ public partial class Form1
         };
         librarySearch.TextChanged += (_, _) => RefreshLibrary();
         libraryTracks.DoubleClick += (_, _) => PlayLibrarySelection();
-        libraryTracks.SelectedIndexChanged += async (_, _) => await ShowTrackDetailsAsync();
+        libraryTracks.SelectedIndexChanged += async (_, _) =>
+        {
+            if (!refreshingLibrary)
+                await ShowTrackDetailsAsync();
+        };
+        InitializeLibraryContextMenu();
         libraryTracks.KeyDown += (_, e) =>
         {
             if (e.KeyCode == Keys.Enter)
@@ -267,17 +274,38 @@ public partial class Form1
     private void RefreshLibrary()
     {
         var filter = librarySearch.Text.Trim();
+        var selected = SelectedLibraryPaths();
+        var focused = (libraryTracks.FocusedItem?.Tag as LibraryTrack)?.Path;
+        var top = libraryTracks.Items.Count == 0 ? null : (libraryTracks.TopItem?.Tag as LibraryTrack)?.Path;
+        ListViewItem? topRow = null;
+        refreshingLibrary = true;
         libraryTracks.BeginUpdate();
         try
         {
             libraryTracks.Items.Clear();
             foreach (var track in musicLibrary.Tracks.Where(t => Matches(t, filter)).OrderBy(t => t.Title, StringComparer.CurrentCultureIgnoreCase))
             {
-                libraryTracks.Items.Add(new ListViewItem([track.Title, track.Artist, track.Album,
-                    Path.GetExtension(track.Path).ToUpperInvariant(), track.Path]) { Tag = track });
+                bool available = IsLibraryTrackAvailable(track);
+                var row = new ListViewItem([track.Title, track.Artist, track.Album,
+                    Path.GetExtension(track.Path).ToUpperInvariant(), available ? "Available" : "Missing", track.Path]) { Tag = track };
+                if (!available)
+                    row.ForeColor = SystemColors.GrayText;
+                libraryTracks.Items.Add(row);
+                row.Selected = selected.Contains(track.Path);
+                if (string.Equals(track.Path, focused, StringComparison.OrdinalIgnoreCase))
+                    row.Focused = true;
+                if (string.Equals(track.Path, top, StringComparison.OrdinalIgnoreCase))
+                    topRow = row;
             }
         }
-        finally { libraryTracks.EndUpdate(); }
+        finally
+        {
+            libraryTracks.EndUpdate();
+            refreshingLibrary = false;
+        }
+        if (topRow is not null)
+            libraryTracks.TopItem = topRow;
+        _ = ShowTrackDetailsAsync();
     }
 
     private static bool Matches(LibraryTrack track, string filter) =>
@@ -363,6 +391,11 @@ public partial class Form1
             trackDetails.Text = "Select a track to see its details.";
             return;
         }
+        if (!IsLibraryTrackAvailable(track))
+        {
+            trackDetails.Text = $"File missing or unavailable. The library entry is still saved.{Environment.NewLine}{track.Path}";
+            return;
+        }
 
         using var probe = new CancellationTokenSource();
         detailsCancellation = probe;
@@ -409,21 +442,30 @@ public partial class Form1
 
     private void AddSelectionToQueue()
     {
-        queuePaths.AddRange(SelectedTracks().Select(t => t.Path));
+        var paths = SelectedTracks().Where(IsLibraryTrackAvailable).Select(t => t.Path).ToArray();
+        if (paths.Length == 0)
+        {
+            libraryStatus.Text = "Select an available track to queue.";
+            return;
+        }
+        queuePaths.AddRange(paths);
         if (shuffleQueue.Checked)
             ShuffleUpcoming();
         else
             RefreshQueue();
     }
 
-    private void PlayLibrarySelection()
+    private void PlayLibrarySelection(bool onlySelected = false)
     {
-        var selected = SelectedTracks().FirstOrDefault();
-        if (selected is null)
+        var selected = SelectedTracks().Where(IsLibraryTrackAvailable).ToArray();
+        if (selected.Length == 0)
             return;
+        var tracks = onlySelected
+            ? selected
+            : libraryTracks.Items.Cast<ListViewItem>().Select(i => (LibraryTrack)i.Tag!).Where(IsLibraryTrackAvailable);
         queuePaths.Clear();
-        queuePaths.AddRange(libraryTracks.Items.Cast<ListViewItem>().Select(i => ((LibraryTrack)i.Tag!).Path));
-        PlayQueueEntry(queuePaths.IndexOf(selected.Path));
+        queuePaths.AddRange(tracks.Select(t => t.Path));
+        PlayQueueEntry(queuePaths.IndexOf(selected[0].Path));
         if (shuffleQueue.Checked)
             ShuffleUpcoming();
     }
@@ -700,10 +742,10 @@ public partial class Form1
     {
         if (_operationCancellation is not null)
             return;
-        var tracks = SelectedTracks().Where(t => IsExtension(t.Path, restore ? ".wv" : ".wav")).ToArray();
+        var tracks = SelectedTracks().Where(t => IsLibraryTrackAvailable(t) && IsExtension(t.Path, restore ? ".wv" : ".wav")).ToArray();
         if (tracks.Length == 0)
         {
-            libraryStatus.Text = restore ? "Select WavPack tracks to restore." : "Select WAV tracks to compress.";
+            libraryStatus.Text = restore ? "Select available WavPack tracks to restore." : "Select available WAV tracks to compress.";
             return;
         }
 

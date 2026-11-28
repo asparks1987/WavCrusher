@@ -10,6 +10,7 @@ public partial class Form1
         "WavCrusher", "AutomaticallyAddToWavCrusher");
 
     private bool inboxScanRunning;
+    private HashSet<string> unavailableLibraryPaths = new(StringComparer.OrdinalIgnoreCase);
 
     private void StartLibraryInbox()
     {
@@ -43,22 +44,36 @@ public partial class Form1
         inboxScanRunning = true;
         try
         {
-            var known = musicLibrary.Tracks.Select(t => t.Path).Concat(musicLibrary.IgnoredInboxPaths)
-                .ToHashSet(StringComparer.OrdinalIgnoreCase);
-            var discovered = await Task.Run(() => ReadLibraryInbox(known));
-            if (discovered.Count == 0 || _operationCancellation is not null || IsDisposed || Disposing)
+            var paths = musicLibrary.Tracks.Select(t => t.Path).ToArray();
+            var known = paths.Concat(musicLibrary.IgnoredInboxPaths).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var (missing, discovered, inboxIssue) = await Task.Run(() =>
+            {
+                var missingPaths = paths.Where(path => !File.Exists(path)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                try { return (missingPaths, ReadLibraryInbox(known), (string?)null); }
+                catch (Exception ex) when (IsPlayerError(ex)) { return (missingPaths, new List<LibraryTrack>(), ex.Message); }
+            });
+            if (_operationCancellation is not null || IsDisposed || Disposing)
                 return;
 
-            known = musicLibrary.Tracks.Select(t => t.Path).Concat(musicLibrary.IgnoredInboxPaths)
-                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            known = musicLibrary.Tracks.Select(t => t.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            missing.IntersectWith(known);
+            bool availabilityChanged = !unavailableLibraryPaths.SetEquals(missing);
+            unavailableLibraryPaths = missing;
+            known.UnionWith(musicLibrary.IgnoredInboxPaths);
             var added = discovered.Where(t => known.Add(t.Path)).ToArray();
-            if (added.Length == 0)
-                return;
 
-            musicLibrary.Tracks.AddRange(added);
-            RefreshLibrary();
-            libraryStatus.Text = FormattableString.CurrentCulture($"Auto-added {added.Length:N0} WAV track(s).");
-            SaveMusicLibrary();
+            if (availabilityChanged || added.Length != 0)
+            {
+                musicLibrary.Tracks.AddRange(added);
+                RefreshLibrary();
+                libraryStatus.Text = added.Length != 0
+                    ? FormattableString.CurrentCulture($"Auto-added {added.Length:N0} WAV track(s). Missing: {missing.Count:N0}.")
+                    : FormattableString.CurrentCulture($"Library availability updated. Missing: {missing.Count:N0}.");
+                if (added.Length != 0)
+                    SaveMusicLibrary();
+            }
+            if (inboxIssue is not null)
+                libraryStatus.Text = $"Could not scan the auto-add folder: {inboxIssue}";
         }
         catch (Exception ex) when (IsPlayerError(ex))
         {
@@ -70,6 +85,8 @@ public partial class Form1
             inboxScanRunning = false;
         }
     }
+
+    private bool IsLibraryTrackAvailable(LibraryTrack track) => !unavailableLibraryPaths.Contains(track.Path);
 
     private static void EnsureLibraryInbox()
     {
