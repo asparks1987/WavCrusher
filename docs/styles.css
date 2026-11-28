@@ -53,11 +53,9 @@ dt { color: var(--amber); font-size: 12px; font-weight: 850; text-transform: upp
 dd { margin: 6px 0 0; color: white; font-weight: 750; }
 .section { width: var(--max); margin: 0 auto; padding: 88px 0; }
 .split { display: grid; grid-template-columns: .9fr 1.1fr; gap: 64px; align-items: start; }
-.split p, .estimator-copy p, .recovery p { color: var(--paper-muted); font-size: 18px; }
-.section:not(.proof-band):not(.estimator-section) { color: var(--paper-ink); background: var(--paper); }
+.split p { color: var(--paper-muted); font-size: 18px; }
+.section:not(.proof-band) { color: var(--paper-ink); background: var(--paper); }
 .list-panel { padding: 26px; border: 1px solid var(--line-dark); border-radius: 8px; background: white; }
-.list-panel ul { margin: 0 0 24px; padding-left: 22px; color: var(--paper-muted); }
-.list-panel ul:last-child { margin-bottom: 0; }
 .feature-section { color: var(--paper-ink); background: linear-gradient(180deg, var(--paper), #e9efe7); }
 .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .feature-grid article { min-height: 190px; padding: 22px; border: 1px solid var(--line-dark); border-radius: 8px; background: white; box-shadow: 0 18px 44px rgba(20, 40, 30, .08); }
@@ -68,32 +66,13 @@ dd { margin: 6px 0 0; color: white; font-weight: 750; }
 .proof-grid article { min-height: 230px; padding: 22px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255,255,255,.04); }
 .proof-grid span { color: var(--amber); font-size: 13px; font-weight: 900; letter-spacing: .12em; }
 .proof-grid p { color: var(--muted); }
-.timeline { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.timeline li { display: grid; grid-template-columns: 120px 1fr; gap: 18px; padding: 18px; border: 1px solid var(--line-dark); border-radius: 8px; background: white; }
-.timeline strong { color: var(--green-dark); }
-.timeline span { color: var(--paper-muted); }
-.estimator-section { display: grid; grid-template-columns: .85fr 1.15fr; gap: 52px; align-items: center; }
-.estimator { display: grid; gap: 24px; padding: 26px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255,255,255,.05); }
-.estimator label { color: #e6e0d6; font-weight: 750; }
-.input-row { display: grid; grid-template-columns: 1fr 92px; margin-top: 8px; }
-input, select { min-height: 46px; border: 1px solid var(--line); background: #0d1311; color: white; font: inherit; }
-input[type="number"] { min-width: 0; padding: 8px 12px; border-radius: 7px 0 0 7px; }
-select { border-left: 0; border-radius: 0 7px 7px 0; }
-input[type="range"] { width: 100%; accent-color: var(--green); }
-.estimate-output { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.estimate-output div { padding: 18px; border-radius: 8px; background: rgba(94,224,167,.10); }
-.estimate-output span { display: block; color: var(--muted); font-size: 13px; }
-.estimate-output strong { color: white; font-size: 28px; }
-.recovery { display: grid; grid-template-columns: .9fr 1.1fr; gap: 52px; align-items: center; }
 pre { margin: 0; overflow: auto; padding: 22px; border-radius: 8px; background: #0b0f0e; color: #dcd7cc; line-height: 1.8; }
-footer { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; padding: 28px max(16px, calc((100vw - 1120px) / 2)); border-top: 1px solid var(--line); color: var(--muted); }
-footer a { color: white; font-weight: 750; }
 @media (max-width: 900px) {
   .site-header { align-items: flex-start; flex-direction: column; padding-block: 14px; }
   nav { flex-wrap: wrap; gap: 12px 18px; }
   .hero { min-height: 0; }
   .hero-overlay { background: linear-gradient(0deg, rgba(18,24,22,.98) 0%, rgba(18,24,22,.58) 70%), linear-gradient(90deg, rgba(18,24,22,.88), rgba(18,24,22,.42)); }
-  .split, .estimator-section, .recovery { grid-template-columns: 1fr; gap: 32px; }
+  .split { grid-template-columns: 1fr; gap: 32px; }
   .proof-grid, .feature-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 560px) {
@@ -105,8 +84,7 @@ footer a { color: white; font-weight: 750; }
   .promise-grid dt { font-size: 10px; }
   .promise-grid dd { font-size: .8rem; }
   .section { padding-block: 64px; }
-  .proof-grid, .feature-grid, .estimate-output { grid-template-columns: 1fr; }
-  .timeline li { grid-template-columns: 1fr; }
+  .proof-grid, .feature-grid { grid-template-columns: 1fr; }
 }
 .hero h1 { max-width: none; margin-bottom: 16px; font-size: clamp(2.5rem, 8.1vw, 6.5rem); line-height: .94; letter-spacing: -.045em; }
 .hero h1 span { color: var(--green); }

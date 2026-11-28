@@ -14,6 +14,7 @@ The static GitHub Pages site starts at [index.html](index.html). It introduces t
 | Build or publish a release | [Release and packaging](RELEASE_AND_PACKAGING.md) |
 | Review current and historical alpha notes | [Release notes](RELEASE_NOTES.md) |
 | Read developer setup and codec measurements | [Developer guide](DEVELOPER_GUIDE.md), [float codec experiments](implementation/FLOAT_INTEGER_HEAD_EXPERIMENTS.md) |
+| Follow a feature into the C# implementation | [Source map](../src/README.md) |
 
 The user and player guides describe the current source build. The published release list determines what users can download. Requirements, design records, and experiment results may describe future or opt-in work; do not present those as standard features.
 

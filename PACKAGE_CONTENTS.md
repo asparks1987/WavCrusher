@@ -1,4 +1,4 @@
-﻿# Documentation Package Contents
+# Repository and Release Contents
 
 The repository contains application source, tests, pinned WavPack tools, and documentation. Build products are separate: the self-contained MSI and published app are generated under `artifacts/` and are not part of GitHub's source archives.
 
@@ -12,7 +12,7 @@ The repository contains application source, tests, pinned WavPack tools, and doc
 - `THIRD_PARTY_NOTICES.md` â€” WavPack and dependency handling.
 - `CONTRIBUTING.md`, `SECURITY.md`, `SUPPORT.md`, `CODE_OF_CONDUCT.md` â€” governance.
 - `ROADMAP.md`, `CHANGELOG.md` â€” planned evolution and package history.
-- `SHA256SUMS.txt` â€” package-file checksums, generated last.
+- Checksum files belong with the release artifacts they cover. Pinned WavPack binary hashes are listed in `third_party/wavpack/dependency.json`.
 
 ## `/docs`
 

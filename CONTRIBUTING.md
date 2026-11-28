@@ -2,6 +2,8 @@
 
 Thanks for contributing to WavCrusher, an open-source lossless player, verified WAV compressor, and archive tool. See the [developer guide](docs/DEVELOPER_GUIDE.md) for setup and the [release guide](docs/RELEASE_AND_PACKAGING.md) for publishing.
 
+Use the [source map](src/README.md) to find the files that implement a feature. CI builds and tests the solution on Windows and checks the bundled WavPack executables against their pinned metadata; run `.\tools\Verify-Dependencies.ps1` to make that dependency check locally.
+
 ## Before starting
 
 Read:

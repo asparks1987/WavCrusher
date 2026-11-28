@@ -6,7 +6,7 @@ WavCrusher lets you play standard WavPack files directly, store large WAV collec
 
 **Created by Aryn Mikel Sparks.** WavCrusher is distributed free of charge by the project and licensed under the [MIT License](LICENSE).
 
-[Get WavCrusher](docs/USER_GUIDE.md#1-start-the-player) | [Website](https://asparks1987.github.io/WavCrusher/) | [GitHub Releases](https://github.com/asparks1987/WavCrusher/releases) | [Player guide](docs/PLAYER.md)
+[Get WavCrusher](docs/USER_GUIDE.md#1-start-the-player) | [Website](https://asparks1987.github.io/WavCrusher/) | [GitHub Releases](https://github.com/asparks1987/WavCrusher/releases) | [Browse the code](src/README.md)
 
 This README describes the current source. Check the notes for the build you download, or build from source if a public installer is not yet listed.
 
@@ -66,7 +66,15 @@ Compare the SHA-256 with the one recorded for the original WAV, if available.
 - [Contributing](CONTRIBUTING.md), [security](SECURITY.md), and [repository guidelines](AGENTS.md)
 - [Release and packaging](docs/RELEASE_AND_PACKAGING.md), [release notes](docs/RELEASE_NOTES.md), and [experimental float codec](docs/implementation/FLOAT_INTEGER_HEAD_EXPERIMENTS.md)
 
-The application is under `src/`, automated tests under `tests/`, the static GitHub Pages site under `docs/`, and the pinned codec under `third_party/wavpack/`.
+## Find your way around the repository
+
+| Start here | What you will find |
+|---|---|
+| [Source map](src/README.md) | Entry points for the player, library, compression, and package restore. |
+| [Tests](tests) | Unit, filesystem, WavPack integration, and end-to-end checks. |
+| [Docs and website](docs/README.md) | User guides, archive safety, design notes, and the static Pages site. |
+| [Bundled WavPack](third_party/wavpack) | Pinned Windows x64 tools, provenance, and upstream license. |
+| [GitHub workflows](.github/workflows) | Windows build and test, Pages deployment, and draft MSI releases from tags. |
 
 ## License and credit
 
