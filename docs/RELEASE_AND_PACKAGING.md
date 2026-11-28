@@ -18,7 +18,9 @@ The build script produces a **self-contained Windows x64 MSI installer** plus a 
 
 For an installer-only build command, run `.\build_installer.ps1`. It uses the shared WiX builder and prompts for a version unless you pass `-ProductVersion`. The MSI shows the MIT user agreement and lets the user change the default `C:\Program Files\WavCrusher` install directory. The per-user auto-add folder is created by the app, not owned by the MSI.
 
-After installing, open **WavCrusher Setup** from Start or reopen the same MSI to choose **Reinstall**, **Repair**, or **Remove**. Reinstall forces all installed files to be copied again; repair uses the standard Windows Installer repair checks. Either can prompt for the original MSI if files are needed. To uninstall without finding the original download, choose **Uninstall WavCrusher** from Start or uninstall **WavCrusher** under **Settings > Apps > Installed apps**. Portable builds do not register with Windows Installer. Uninstall leaves user audio, playlists, the library catalog, and the auto-add folder intact.
+After installing, open **WavCrusher Setup** from Start or reopen the same MSI to choose **Reinstall**, **Repair**, or **Remove**. Reinstall forces all installed files to be copied again; repair uses the standard Windows Installer repair checks. Either can prompt for the original MSI if files are needed. To uninstall without finding the original download, choose **Uninstall WavCrusher** from Start or uninstall **WavCrusher** under **Settings > Apps > Installed apps**. Portable builds do not register with Windows Installer.
+
+Normal uninstall preserves user data. To clear it, choose **WavCrusher Setup > Remove**, select **Remove WavCrusher user data (keep all audio)**, confirm with **Remove**, and click **Finish** after uninstall completes. This permanently deletes the current Windows account's catalog, including saved playlists and verification history. It does not remove the auto-add folder, audio or archives, other Windows accounts' data, or unrecognized files.
 
 Current installed layout:
 

@@ -377,6 +377,42 @@ function New-DirectoryXml([string]$DirectoryPath, [hashtable]$DirectoryIds, [str
     return $builder.ToString()
 }
 
+function Get-UserDataCleanupCommand {
+    # Runs in the interactive account from the successful uninstall dialog.
+    # Only catalog-owned files are eligible; never recurse into the auto-add folder.
+    $script = @'
+$ErrorActionPreference = 'Stop'
+try {
+    $localData = [Environment]::GetFolderPath('LocalApplicationData')
+    if ([string]::IsNullOrWhiteSpace($localData)) { throw 'Local AppData could not be located.' }
+    $root = Join-Path $localData 'WavCrusher'
+    if (![IO.Directory]::Exists($root)) { exit 0 }
+    for ($dir = [IO.DirectoryInfo]::new($root); $null -ne $dir; $dir = $dir.Parent) {
+        if ($dir.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+            throw 'The WavCrusher data folder is reached through a link and was not cleaned.'
+        }
+    }
+    foreach ($file in [IO.DirectoryInfo]::new($root).EnumerateFiles('library-*')) {
+        if (($file.Name -eq 'library-v1.json' -or $file.Name -match '^library-[a-f0-9]{32}\.tmp$') -and
+            !($file.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            $file.Delete()
+        }
+    }
+    if (!([IO.Directory]::EnumerateFileSystemEntries($root) | Select-Object -First 1)) {
+        [IO.Directory]::Delete($root, $false)
+    }
+}
+catch {
+    Add-Type -AssemblyName System.Windows.Forms
+    [void][System.Windows.Forms.MessageBox]::Show(
+        "WavCrusher was uninstalled, but some app data could not be removed.`r`n$($_.Exception.Message)",
+        'WavCrusher data cleanup')
+    exit 1
+}
+'@
+    return [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($script))
+}
+
 function New-MsiPackage(
     [string]$PayloadRoot,
     [string]$InstallerRoot,
@@ -443,6 +479,7 @@ function New-MsiPackage(
         throw "Installed README was not found for installer packaging: $readmePath"
     }
 
+    $cleanupCommand = Get-UserDataCleanupCommand
     $wxs = @"
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
@@ -486,6 +523,7 @@ $($componentXml.ToString().TrimEnd())
     </DirectoryRef>
 
     <CustomAction Id="LaunchApplication" FileRef="$mainExeFileId" ExeCommand="" Execute="immediate" Return="asyncNoWait" Impersonate="yes" />
+    <CustomAction Id="CleanWavCrusherUserData" Directory="System64Folder" ExeCommand="&quot;[System64Folder]WindowsPowerShell\v1.0\powershell.exe&quot; -NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand $cleanupCommand" Execute="immediate" Return="ignore" Impersonate="yes" />
     <CustomAction Id="OpenReadme" BinaryRef="Wix4UtilCA_`$(sys.BUILDARCHSHORT)" DllEntry="WixShellExec" Execute="immediate" Return="ignore" />
 
     <Feature Id="MainFeature" Title="$productName" Level="1">
@@ -509,10 +547,9 @@ $($componentRefs.ToString().TrimEnd())
         </Control>
         <Control Id="RepairText" Type="Text" X="112" Y="101" Width="235" Height="30" Text="Fix missing or damaged installed files and restore shortcuts." />
         <Control Id="RemoveButton" Type="PushButton" X="20" Y="150" Width="80" Height="17" Text="Remove...">
-          <Publish Property="WixUI_InstallMode" Value="Remove" Order="1" />
-          <Publish Event="NewDialog" Value="VerifyReadyDlg" Order="2" />
+          <Publish Event="NewDialog" Value="WavCrusherRemoveDlg" />
         </Control>
-        <Control Id="RemoveText" Type="Text" X="112" Y="150" Width="235" Height="30" Text="Uninstall [ProductName]. Your music and library stay on this computer." />
+        <Control Id="RemoveText" Type="Text" X="112" Y="150" Width="235" Height="30" Text="Uninstall [ProductName] and choose whether to keep the library data." />
         <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="Back">
           <Publish Event="NewDialog" Value="MaintenanceWelcomeDlg" />
         </Control>
@@ -540,6 +577,24 @@ $($componentRefs.ToString().TrimEnd())
 
       <Publish Dialog="MaintenanceWelcomeDlg" Control="Next" Event="NewDialog" Value="WavCrusherMaintenanceDlg" Order="10" Condition="Installed AND NOT PATCH" />
       <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="WavCrusherMaintenanceDlg" Order="10" Condition="Installed AND NOT PATCH" />
+      <Dialog Id="WavCrusherRemoveDlg" Width="370" Height="270" Title="[ProductName] Setup">
+        <Control Id="Heading" Type="Text" X="20" Y="15" Width="330" Height="18" Text="{\WixUI_Font_Title}Remove [ProductName]" />
+        <Control Id="Description" Type="Text" X="20" Y="50" Width="330" Height="40" Text="Your music, archives, and auto-add folder are always kept. WavCrusher keeps your library data unless you choose to remove it." />
+        <Control Id="Cleanup" Type="CheckBox" X="20" Y="102" Width="330" Height="18" Property="WAVCRUSHER_PURGE_CHECKED" CheckBoxValue="1" Text="Remove WavCrusher user data (keep all audio)" />
+        <Control Id="Warning" Type="Text" X="32" Y="127" Width="315" Height="42" Text="This permanently clears the current Windows account's library catalog, saved playlists, and verification history when you click Finish after uninstalling." />
+        <Control Id="Back" Type="PushButton" X="145" Y="243" Width="56" Height="17" Text="Back">
+          <Publish Event="NewDialog" Value="WavCrusherMaintenanceDlg" />
+        </Control>
+        <Control Id="Remove" Type="PushButton" X="212" Y="243" Width="80" Height="17" ElevationShield="yes" Text="Remove">
+          <Publish Property="WAVCRUSHER_PURGE_CONFIRMED" Value="1" Order="1" Condition="WAVCRUSHER_PURGE_CHECKED = 1" />
+          <Publish Event="Remove" Value="All" Order="2" />
+          <Publish Event="EndDialog" Value="Return" Order="3" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Default="yes" Cancel="yes" Text="Cancel">
+          <Publish Event="SpawnDialog" Value="CancelDlg" />
+        </Control>
+      </Dialog>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="CleanWavCrusherUserData" Order="3" Condition="Installed AND REMOVE ~= &quot;ALL&quot; AND WAVCRUSHER_PURGE_CONFIRMED = 1" />
       <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchApplication" Order="1" Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
       <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="OpenReadme" Order="2" Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
     </UI>
