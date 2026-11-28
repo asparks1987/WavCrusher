@@ -248,3 +248,15 @@ This is a tile-level result. The tracked encoder does not yet write a complete i
 | Total encoding and verification | 106.83 s |
 
 Every published archive hash and final-frame seek matched. Four-second indexed boundary playback matched the 44.1 and 48 kHz sources exactly with zero underruns. A destination conflict left the existing bytes unchanged, and a failed decoder verification did not publish an archive or change the source. The focused harness used the built library. The writer and reader are not yet exposed in WinForms; standard WavPack packages and source retention remain unchanged.
+
+## WinForms opt-in preview
+
+Launch the preview from the installed or published app with `WavCrusher.WinForms.exe --float-preview`. From the repository, use:
+
+```powershell
+dotnet run --project src/WavCrusher.WinForms -- --float-preview
+```
+
+Use **Compress WAV** to create a verified `.wfblab` from a supported stereo 32-bit float WAV at 44.1 or 48 kHz. Encoding verifies the recovered source bytes before publishing and leaves the original WAV in place. Use **Open archive** for an existing `.wfblab`, or pass its path after `--float-preview`. The preview streams the compressed audio through Windows shared-mode WASAPI without writing a temporary decoded WAV. Pause to seek with the position slider. The standard WavPack, package, and library workflows are unchanged.
+
+The focused WinForms Release check opened an archive in the preview and enabled playback. The renderer submitted four seconds of exact float PCM across an indexed block boundary at both 44.1 and 48 kHz with no underruns on the test endpoint. First PCM was submitted in 617 ms and 387 ms respectively. This was a muted endpoint check, not a listening test or a full UI walkthrough.
